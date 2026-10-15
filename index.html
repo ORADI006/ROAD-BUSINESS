@@ -337,7 +337,46 @@
         <div class="container">
             <p class="section-title">ILS NOUS FONT CONFIANCE</p>
             <h2 class="section-subtitle">Votre expérience compte.</h2>
-            <p class="section-description">Découvrez les avis de nos clients et partagez votre expérience.</p>
+            <p class="section-description">Évaluez les services de ROAD BUSINESS et découvrez les avis de nos clients.</p>
+
+            <div class="rating-grid" id="ratingGrid" aria-label="Noter nos services">
+                <article class="rating-card" data-category="materiaux">
+                    <h3>Matériaux</h3>
+                    <div class="rating-stars" role="group" aria-label="Noter les matériaux sur 5">
+                        <button type="button" data-rating="1" aria-label="1 étoile">★</button>
+                        <button type="button" data-rating="2" aria-label="2 étoiles">★</button>
+                        <button type="button" data-rating="3" aria-label="3 étoiles">★</button>
+                        <button type="button" data-rating="4" aria-label="4 étoiles">★</button>
+                        <button type="button" data-rating="5" aria-label="5 étoiles">★</button>
+                    </div>
+                    <p class="rating-summary"><strong class="rating-average">—</strong><span class="rating-count">Aucune note</span></p>
+                    <p class="rating-feedback" aria-live="polite"></p>
+                </article>
+                <article class="rating-card" data-category="livraison">
+                    <h3>Livraison</h3>
+                    <div class="rating-stars" role="group" aria-label="Noter la livraison sur 5">
+                        <button type="button" data-rating="1" aria-label="1 étoile">★</button>
+                        <button type="button" data-rating="2" aria-label="2 étoiles">★</button>
+                        <button type="button" data-rating="3" aria-label="3 étoiles">★</button>
+                        <button type="button" data-rating="4" aria-label="4 étoiles">★</button>
+                        <button type="button" data-rating="5" aria-label="5 étoiles">★</button>
+                    </div>
+                    <p class="rating-summary"><strong class="rating-average">—</strong><span class="rating-count">Aucune note</span></p>
+                    <p class="rating-feedback" aria-live="polite"></p>
+                </article>
+                <article class="rating-card" data-category="accompagnement">
+                    <h3>Accompagnement</h3>
+                    <div class="rating-stars" role="group" aria-label="Noter l’accompagnement sur 5">
+                        <button type="button" data-rating="1" aria-label="1 étoile">★</button>
+                        <button type="button" data-rating="2" aria-label="2 étoiles">★</button>
+                        <button type="button" data-rating="3" aria-label="3 étoiles">★</button>
+                        <button type="button" data-rating="4" aria-label="4 étoiles">★</button>
+                        <button type="button" data-rating="5" aria-label="5 étoiles">★</button>
+                    </div>
+                    <p class="rating-summary"><strong class="rating-average">—</strong><span class="rating-count">Aucune note</span></p>
+                    <p class="rating-feedback" aria-live="polite"></p>
+                </article>
+            </div>
 
             <div class="testimonials-grid" id="testimonialsList" aria-live="polite">
                 <p class="testimonials-loading">Chargement des témoignages…</p>
@@ -522,7 +561,7 @@
                         </div>
                         <div class="social-icon facebook-social">
                             <span class="iconName">Facebook</span>
-                            <a href="#" aria-label="Facebook" class="social-link facebook-icon">
+                            <a href="https://www.facebook.com/profile.php?id=61595388841547" aria-label="Facebook" class="social-link facebook-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M13.5 8.5V6.5C13.5 5.7 14.1 5 15 5H16.5V2H13.5C11 2 9 4 9 6.5V8.5H6.5V12H9V22H13.5V12H16.5L18 8.5H13.5Z" fill="currentColor"></path>
                                 </svg>
@@ -729,15 +768,107 @@
         async function loadTestimonials() {
             const { data, error } = await supabaseClient.from('public_testimonials').select('*').order('created_at', { ascending: false }).limit(12);
             if (error) {
-                testimonialsList.innerHTML = '<p class="testimonials-loading">Les témoignages seront bientôt disponibles.</p>';
+                testimonialsList.innerHTML = '<p class="testimonials-loading">Les témoignages écrits seront bientôt disponibles.</p>';
                 return;
             }
             testimonialsList.innerHTML = data.length
                 ? data.map(testimonialCard).join('')
-                : '<p class="testimonials-loading">Soyez le premier à partager votre expérience avec ROAD BUSINESS.</p>';
+                : '<p class="testimonials-loading">Aucun témoignage écrit pour le moment.</p>';
         }
 
+        const ratingGrid = document.getElementById('ratingGrid');
+        const ratingStorageKey = 'road-business-rating-voter';
+        const ratingCategories = ['materiaux', 'livraison', 'accompagnement'];
+
+        function getRatingVoterId() {
+            let voterId = localStorage.getItem(ratingStorageKey);
+            if (!voterId) {
+                voterId = crypto.randomUUID();
+                localStorage.setItem(ratingStorageKey, voterId);
+            }
+            return voterId;
+        }
+
+        function setRatingCardState(card, rating, message = '') {
+            card.querySelectorAll('.rating-stars button').forEach(button => {
+                const isSelected = Number(button.dataset.rating) <= rating;
+                button.classList.toggle('selected', isSelected);
+                button.setAttribute('aria-pressed', String(Number(button.dataset.rating) === rating));
+                button.disabled = Boolean(rating);
+            });
+            card.querySelector('.rating-feedback').textContent = message;
+        }
+
+        async function loadRatingSummary() {
+            const { data, error } = await supabaseClient
+                .rpc('get_testimonial_rating_summary');
+
+            if (error) {
+                ratingGrid.querySelectorAll('.rating-feedback').forEach(feedback => {
+                    feedback.textContent = 'Les votes seront bientôt disponibles.';
+                });
+                return;
+            }
+
+            const totals = Object.fromEntries((data || []).map(item => [item.category, item]));
+            ratingGrid.querySelectorAll('.rating-card').forEach(card => {
+                const category = card.dataset.category;
+                const total = totals[category];
+                const count = total ? Number(total.vote_count) : 0;
+                card.querySelector('.rating-average').textContent = count
+                    ? Number(total.average_rating).toFixed(1).replace('.', ',')
+                    : '—';
+                card.querySelector('.rating-count').textContent = count
+                    ? `${count} ${count === 1 ? 'personne a' : 'personnes ont'} noté`
+                    : 'Aucun vote';
+            });
+
+            try {
+                const savedVotes = JSON.parse(localStorage.getItem(`${ratingStorageKey}-votes`) || '{}');
+                ratingCategories.forEach(category => {
+                    const card = ratingGrid.querySelector(`[data-category="${category}"]`);
+                    if (savedVotes[category]) setRatingCardState(card, savedVotes[category], 'Merci pour votre note.');
+                });
+            } catch {
+                ratingGrid.querySelectorAll('.rating-card').forEach(card => {
+                    card.querySelectorAll('.rating-stars button').forEach(button => { button.disabled = false; });
+                });
+            }
+        }
+
+        ratingGrid.addEventListener('click', async event => {
+            const button = event.target.closest('.rating-stars button');
+            if (!button || button.disabled) return;
+
+            const card = button.closest('.rating-card');
+            const category = card.dataset.category;
+            const rating = Number(button.dataset.rating);
+            const voterId = getRatingVoterId();
+            const feedback = card.querySelector('.rating-feedback');
+            card.querySelectorAll('.rating-stars button').forEach(star => { star.disabled = true; });
+            feedback.textContent = 'Enregistrement…';
+
+            const { error } = await supabaseClient.from('testimonial_ratings').insert({
+                voter_id: voterId,
+                category,
+                rating
+            });
+
+            if (error) {
+                card.querySelectorAll('.rating-stars button').forEach(star => { star.disabled = false; });
+                feedback.textContent = 'Impossible d’enregistrer. Réessayez plus tard.';
+                return;
+            }
+
+            const savedVotes = JSON.parse(localStorage.getItem(`${ratingStorageKey}-votes`) || '{}');
+            savedVotes[category] = rating;
+            localStorage.setItem(`${ratingStorageKey}-votes`, JSON.stringify(savedVotes));
+            setRatingCardState(card, rating, 'Merci pour votre note.');
+            await loadRatingSummary();
+        });
+
         loadTestimonials();
+        loadRatingSummary();
     </script>
 </body>
 </html>
