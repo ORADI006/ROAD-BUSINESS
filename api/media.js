@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
         });
         const data = await response.json();
         if (!response.ok) return json(res, 502, { error: data.message || 'Création du lien de dépôt impossible.' });
-        return json(res, 200, { path, signedURL: data.url || data.signedURL, token: data.token });
+        return json(res, 200, { path, signedURL: data.signedURL || data.signedUrl || data.url, token: data.token });
       }
       if (body.action === 'save') {
         const mime = String(body.mimeType || ''), slot = body.slot || null;
