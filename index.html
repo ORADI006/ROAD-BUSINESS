@@ -31,7 +31,7 @@
                     <li><a href="#contact" class="nav-cta">Demander un devis</a></li>
                 </ul>
             </nav>
-            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Activer le mode sombre" aria-pressed="false" title="Activer le mode sombre"><span aria-hidden="true">🌙</span><span class="theme-toggle-label">Mode sombre</span></button>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Activer le mode sombre" aria-pressed="false" title="Activer le mode sombre"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false">
                 <span></span>
                 <span></span>
@@ -640,8 +640,9 @@
             themeToggle.setAttribute('aria-pressed', String(isDark));
             themeToggle.setAttribute('aria-label', isDark ? 'Activer le mode clair' : 'Activer le mode sombre');
             themeToggle.title = isDark ? 'Activer le mode clair' : 'Activer le mode sombre';
-            themeToggle.querySelector('[aria-hidden="true"]').textContent = isDark ? '☀️' : '🌙';
-            themeToggle.querySelector('.theme-toggle-label').textContent = isDark ? 'Mode clair' : 'Mode sombre';
+            themeToggle.innerHTML = isDark
+                ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+                : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         }
 
         applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
