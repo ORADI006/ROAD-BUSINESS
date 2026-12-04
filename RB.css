@@ -1698,3 +1698,107 @@
                 margin-bottom: 32px;
             }
         }
+
+
+/* ===== DARK MODE ROAD BUSINESS ===== */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--gray-mid);
+    border-radius: 999px;
+    color: var(--gray-text);
+    background: var(--gray-light-bg);
+    font-size: .82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.theme-toggle:hover { border-color: var(--blue-accent); transform: translateY(-1px); }
+.theme-toggle [aria-hidden="true"] { font-size: 1rem; line-height: 1; }
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --white: #111827;
+    --blue-deep: #070f1e;
+    --blue-dark: #0b1729;
+    --blue-primary: #5b9bea;
+    --blue-bright: #3b82d0;
+    --blue-accent: #78b5ff;
+    --blue-light: #172b46;
+    --gray-light-bg: #0d1726;
+    --gray-light: #26364b;
+    --gray-mid: #42536a;
+    --gray-dark: #c2cede;
+    --gray-text: #edf3fb;
+    --gray-subtle: #a4b2c5;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.24), 0 1px 2px rgba(0,0,0,.18);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.2);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,.34), 0 4px 12px rgba(0,0,0,.22);
+    --shadow-xl: 0 20px 50px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.25);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] section:not(.why-section):not(.cta-section),
+html[data-theme="dark"] #a-propos,
+html[data-theme="dark"] #vehicules {
+    background-color: #0b1220;
+    color: var(--gray-text);
+}
+html[data-theme="dark"] .header,
+html[data-theme="dark"] .header.scrolled {
+    background: rgba(11,18,32,.94);
+    border-bottom-color: rgba(148,163,184,.16);
+}
+html[data-theme="dark"] .mobile-menu { background: #111c2d; border-color: var(--gray-light); }
+html[data-theme="dark"] .section-bg-light { background: #111c2d; }
+html[data-theme="dark"] .service-card,
+html[data-theme="dark"] .material-card,
+html[data-theme="dark"] .vehicle-card,
+html[data-theme="dark"] .rating-card,
+html[data-theme="dark"] .testimonial-card,
+html[data-theme="dark"] .contact-form,
+html[data-theme="dark"] .contact-item {
+    background: #152238;
+    border-color: #2b3c53;
+    color: var(--gray-text);
+}
+html[data-theme="dark"] .hero-image-wrapper,
+html[data-theme="dark"] .map-container { background: #152238; border-color: #2b3c53; }
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea {
+    background: #0d1726;
+    color: #edf3fb;
+    border-color: #34465e;
+}
+html[data-theme="dark"] .form-group input::placeholder,
+html[data-theme="dark"] .form-group textarea::placeholder { color: #8798ad; }
+html[data-theme="dark"] .nav-links a:hover,
+html[data-theme="dark"] .nav-links a.active,
+html[data-theme="dark"] .mobile-menu a:hover { background: #1b3554; }
+html[data-theme="dark"] .hamburger { border-color: #34465e; }
+html[data-theme="dark"] .hamburger span { background: #edf3fb; }
+html[data-theme="dark"] .theme-toggle { background: #172b46; color: #edf3fb; border-color: #3b506b; }
+html[data-theme="dark"] .about-text p,
+html[data-theme="dark"] .material-body p,
+html[data-theme="dark"] .vehicle-body,
+html[data-theme="dark"] .service-card p,
+html[data-theme="dark"] .testimonial-card blockquote { color: var(--gray-subtle); }
+html[data-theme="dark"] .why-section { background: #070f1e; }
+html[data-theme="dark"] .footer { background: #050b15; }
+html[data-theme="dark"] .map-link-row { background: rgba(5,11,21,.94); }
+html[data-theme="dark"] .btn-secondary { color: #8dbdff; border-color: #5b9bea; }
+html[data-theme="dark"] .btn-secondary:hover { background: #172b46; }
+html[data-theme="dark"] .rating-stars button { color: #61738b; }
+html[data-theme="dark"] .rating-stars button.selected,
+html[data-theme="dark"] .rating-stars button:hover:not(:disabled) { color: #fbbf24; }
+
+@media (max-width: 900px) {
+    .theme-toggle { margin-left: auto; padding: 8px 10px; }
+    .theme-toggle-label { display: none; }
+}
+@media (max-width: 420px) {
+    .theme-toggle { margin-left: auto; padding: 8px; }
+}
