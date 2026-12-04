@@ -32,11 +32,11 @@
   document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
   async function checkSession(){
-    try{const data=await api('/api/auth/me');showApp(data.admin)}
-    catch{
-      try{const data=await api('/api/media');showApp(currentAdmin);void data}
-      catch{showAuth();$('loginForm').hidden=false;$('bootstrapForm').hidden=true;}
-    }
+    try{const data=await api('/api/auth/me');showApp(data.admin);return}
+    catch{}
+    showAuth();
+    try{const status=await api('/api/auth/status');$('loginForm').hidden=!!status.setupRequired;$('bootstrapForm').hidden=!status.setupRequired}
+    catch{ $('loginForm').hidden=false;$('bootstrapForm').hidden=true;message('loginMessage','Le service est en cours de préparation. Réessayez dans quelques instants.',true); }
   }
   $('loginForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;message('loginMessage','Connexion en cours…');
