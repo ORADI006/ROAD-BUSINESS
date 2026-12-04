@@ -31,6 +31,7 @@
                     <li><a href="#contact" class="nav-cta">Demander un devis</a></li>
                 </ul>
             </nav>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Activer le mode sombre" aria-pressed="false" title="Activer le mode sombre"><span aria-hidden="true">🌙</span><span class="theme-toggle-label">Mode sombre</span></button>
             <button class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false">
                 <span></span>
                 <span></span>
@@ -626,6 +627,28 @@
             ].join('\n');
 
             window.open(`https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        });
+
+        // ===== THEME TOGGLE (LIGHT / DARK) =====
+        const themeToggle = document.getElementById('themeToggle');
+        const savedTheme = localStorage.getItem('road-business-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+            themeToggle.setAttribute('aria-label', isDark ? 'Activer le mode clair' : 'Activer le mode sombre');
+            themeToggle.title = isDark ? 'Activer le mode clair' : 'Activer le mode sombre';
+            themeToggle.querySelector('[aria-hidden="true"]').textContent = isDark ? '☀️' : '🌙';
+            themeToggle.querySelector('.theme-toggle-label').textContent = isDark ? 'Mode clair' : 'Mode sombre';
+        }
+
+        applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+        themeToggle.addEventListener('click', () => {
+            const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('road-business-theme', nextTheme);
+            applyTheme(nextTheme);
         });
 
         // ===== HEADER SCROLL EFFECT =====
