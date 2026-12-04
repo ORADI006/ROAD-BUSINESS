@@ -61,30 +61,16 @@
     $('mediaGrid').innerHTML=items.map(item=>{
       const preview=item.mime_type.startsWith('video/')?'<video src="'+escapeHtml(item.public_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+escapeHtml(item.public_url)+'" alt="'+escapeHtml(item.file_name)+'" loading="lazy">';
       const options='<option value="">Bibliothèque — non affecté</option>'+slots.map(([key,label])=>'<option value="'+key+'" '+(item.slot===key?'selected':'')+'>'+escapeHtml(label)+'</option>').join('');
-      return '<article class="media-card"><div class="media-preview">'+preview+'<span class="type-tag">'+(item.mime_type.startsWith('video/')?'VIDÉO':'IMAGE')+'</span></div><div class="media-info"><strong title="'+escapeHtml(item.file_name)+'">'+escapeHtml(item.file_name)+'</strong><small>'+formatSize(Number(item.file_size))+' · '+new Date(item.created_at).toLocaleDateString('fr-FR')+'</small><label class="slot-label">Emplacement<select class="slot-select" data-id="'+item.id+'">'+options+'</select></label><div class="media-actions"><a href="'+escapeHtml(item.public_url)+'" target="_blank" rel="noopener">Aperçu ↗</a><button class="delete-btn" data-delete="'+item.id+'">Supprimer</button></div></div></article>';
+      const replaceControl=item.slot?'<div class="media-replace-control"><button type="button" class="replace-media-btn" data-replace="'+item.slot+'">↻ Remplacer la photo</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-replace-input="'+item.slot+'" hidden></div>':'';
+      return '<article class="media-card"><div class="media-preview">'+preview+'<span class="type-tag">'+(item.mime_type.startsWith('video/')?'VIDÉO':'IMAGE')+'</span></div><div class="media-info"><strong title="'+escapeHtml(item.file_name)+'">'+escapeHtml(item.file_name)+'</strong><small>'+formatSize(Number(item.file_size))+' · '+new Date(item.created_at).toLocaleDateString('fr-FR')+'</small><label class="slot-label">Emplacement<select class="slot-select" data-id="'+item.id+'">'+options+'</select></label>'+replaceControl+'<div class="media-actions"><a href="'+escapeHtml(item.public_url)+'" target="_blank" rel="noopener">Aperçu ↗</a><button class="delete-btn" data-delete="'+item.id+'">Supprimer</button></div></div></article>';
     }).join('');
     document.querySelectorAll('.slot-select').forEach(select=>select.addEventListener('change',()=>assignSlot(select.dataset.id,select.value)));
     document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',()=>deleteMedia(button.dataset.delete)));
+    document.querySelectorAll('[data-replace]').forEach(button=>button.addEventListener('click',()=>document.querySelector('[data-replace-input="'+button.dataset.replace+'"]').click()));
+    document.querySelectorAll('[data-replace-input]').forEach(input=>input.addEventListener('change',()=>{const file=input.files[0];if(file)replaceSitePhoto(input.dataset.replace,file)}));
   }
   $('searchMedia').addEventListener('input',renderMedia);
   document.querySelectorAll('.filter-btn').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b===button));filter=button.dataset.filter;renderMedia()}));
-  const importCurrentMediaButton=document.createElement('button');
-  importCurrentMediaButton.type='button';
-  importCurrentMediaButton.className='primary-btn';
-  importCurrentMediaButton.textContent='Importer les 8 visuels actuels du site ↗';
-  importCurrentMediaButton.style.marginBottom='18px';
-  $('view-media').querySelector('.page-intro').insertAdjacentElement('afterend',importCurrentMediaButton);
-  importCurrentMediaButton.addEventListener('click',async()=>{
-    if(!confirm('Importer les 8 images actuellement utilisées sur le site et les associer à leurs emplacements ? Les visuels déjà affectés à ces 8 rubriques seront remplacés dans la bibliothèque.'))return;
-    importCurrentMediaButton.disabled=true;
-    importCurrentMediaButton.textContent='Importation des images en cours…';
-    try{
-      const result=await api('/api/media',{method:'POST',body:JSON.stringify({action:'import_existing'})});
-      await loadMedia();
-      notify(result.imported+' visuels du site ajoutés à la bibliothèque.');
-    }catch(err){notify(err.message,true)}
-    finally{importCurrentMediaButton.disabled=false;importCurrentMediaButton.textContent='Importer les 8 visuels actuels du site ↗'}
-  });
   $('mediaFile').addEventListener('change',()=>{const file=$('mediaFile').files[0];$('fileName').textContent=file?file.name+' · '+formatSize(file.size):'Aucun fichier sélectionné';if(file&&!$('mediaLabel').value)$('mediaLabel').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ')});
   $('uploadForm').addEventListener('submit',async e=>{
     e.preventDefault();const file=$('mediaFile').files[0];if(!file)return;
@@ -100,6 +86,21 @@
       e.currentTarget.reset();$('fileName').textContent='Aucun fichier sélectionné';$('mediaLabel').value='';message('uploadMessage','Média ajouté avec succès.');notify('Votre média est disponible dans la bibliothèque.');await loadMedia();
     }catch(err){message('uploadMessage',err.message,true)}finally{button.disabled=false}
   });
+  async function replaceSitePhoto(slot,file){
+    if(!file.type.startsWith('image/')){notify('Choisis un fichier image.',true);return}
+    if(file.size>15*1024*1024){notify('Le fichier dépasse 15 Mo.',true);return}
+    const label=slotName(slot);
+    try{
+      notify('Remplacement de '+label+' en cours…');
+      const signed=await api('/api/media',{method:'POST',body:JSON.stringify({action:'sign',fileName:file.name,mimeType:file.type,fileSize:file.size})});
+      const uploadUrl=signed.signedURL.startsWith('http')?signed.signedURL:SUPABASE_URL+'/storage/v1'+signed.signedURL;
+      const upload=await fetch(uploadUrl,{method:'PUT',headers:{apikey:SUPABASE_KEY,'Content-Type':file.type,'x-upsert':'false'},body:file});
+      if(!upload.ok)throw new Error('Le nouveau fichier n’a pas pu être envoyé au stockage.');
+      await api('/api/media',{method:'POST',body:JSON.stringify({action:'save',path:signed.path,fileName:file.name,label,mimeType:file.type,fileSize:file.size,slot})});
+      notify('Photo remplacée. Le site public sera mis à jour automatiquement.');
+      await loadMedia();
+    }catch(err){notify(err.message,true)}
+  }
   async function assignSlot(id,slot){
     try{await api('/api/media',{method:'PATCH',body:JSON.stringify({id,slot})});notify(slot?'Emplacement mis à jour.':'Média retiré de la rubrique.');await loadMedia()}
     catch(err){notify(err.message,true);renderMedia()}
