@@ -19,6 +19,16 @@ create table if not exists public.rb_admin_sessions (
 );
 create index if not exists rb_admin_sessions_admin_id_idx on public.rb_admin_sessions(admin_id);
 create index if not exists rb_admin_sessions_expires_idx on public.rb_admin_sessions(expires_at);
+create unique index if not exists rb_single_super_admin_idx on public.rb_admins(role) where role = 'super_admin';
+
+create table if not exists public.rb_auth_attempts (
+  id uuid primary key default gen_random_uuid(),
+  identifier text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists rb_auth_attempts_lookup_idx on public.rb_auth_attempts(identifier, created_at);
+alter table public.rb_auth_attempts enable row level security;
+revoke all on public.rb_auth_attempts from anon, authenticated;
 alter table public.rb_admins enable row level security;
 alter table public.rb_admin_sessions enable row level security;
 revoke all on public.rb_admins from anon, authenticated;
