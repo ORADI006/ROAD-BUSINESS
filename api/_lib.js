@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const scrypt = promisify(crypto.scrypt);
-const URL = process.env.SUPABASE_URL;
+const SUPABASE_URL = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const COOKIE = 'rb_admin_session';
 
@@ -34,11 +34,11 @@ function sameOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return true;
   const host = req.headers.host;
-  try { return new URL(origin).host === host; } catch { return false; }
+  try { return new globalThis.URL(origin).host === host; } catch { return false; }
 }
 async function db(path, options = {}) {
-  if (!URL || !KEY) throw new Error('Configuration serveur incomplète.');
-  const response = await fetch(URL + '/rest/v1/' + path, {
+  if (!SUPABASE_URL || !KEY) throw new Error('Configuration serveur incomplète.');
+  const response = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
     ...options,
     headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', ...(options.headers || {}) }
   });
@@ -72,4 +72,4 @@ function requireOrigin(req, res) {
   if (!sameOrigin(req)) { json(res, 403, { error: 'Origine non autorisée.' }); return false; }
   return true;
 }
-module.exports = { crypto, json, readBody, db, hashPassword, verifyPassword, requireAdmin, setSessionCookie, clearSessionCookie, requireOrigin };
+module.exports = { crypto, json, readBody, db, hashPassword, verifyPassword, requireAdmin, setSessionCookie, clearSessionCookie, requireOrigin, cookies };
