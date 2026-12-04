@@ -2,10 +2,52 @@ const { json, readBody, db, requireAdmin, requireOrigin, crypto } = require('../
 const BUCKET = 'road-business-media';
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+async function ensureDefaultSiteMedia() {
+  const defaults = [
+    { slot: 'hero', file: 'RB.jpg', label: 'Accueil — image principale' },
+    { slot: 'about', file: 'AP.jpg', label: 'À propos — présentation' },
+    { slot: 'material_sand', file: 'sable.jpg', label: 'Matériaux — Sable' },
+    { slot: 'material_gravel', file: 'gravier.jpg', label: 'Matériaux — Gravier' },
+    { slot: 'material_stone', file: 'moellon.jpg', label: 'Matériaux — Moellon' },
+    { slot: 'vehicle_1', file: 'car1.jpeg', label: 'Véhicules — Photo 1' },
+    { slot: 'vehicle_2', file: 'car2.jpeg', label: 'Véhicules — Photo 2' },
+    { slot: 'vehicle_3', file: 'car3.jpeg', label: 'Véhicules — Photo 3' }
+  ];
+  const current = await db('site_media?select=slot&slot=not.is.null');
+  const present = new Set((current || []).map(row => row.slot));
+  let added = 0;
+  for (const item of defaults) {
+    if (present.has(item.slot)) continue;
+    const source = await fetch('https://roadbusiness.net/images/' + item.file, { cache: 'no-store' });
+    if (!source.ok) continue;
+    const mime = (source.headers.get('content-type') || 'image/jpeg').split(';')[0];
+    if (!mime.startsWith('image/')) continue;
+    const buffer = await source.arrayBuffer();
+    if (!buffer.byteLength || buffer.byteLength > 15 * 1024 * 1024) continue;
+    const path = 'site-initial/' + item.slot + '-' + item.file;
+    const upload = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + path, {
+      method: 'POST',
+      headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': mime, 'x-upsert': 'true' },
+      body: buffer
+    });
+    if (!upload.ok) continue;
+    const publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + path;
+    await db('site_media', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ slot: item.slot, storage_path: path, public_url: publicUrl, file_name: item.label, mime_type: mime, file_size: buffer.byteLength })
+    });
+    added++;
+  }
+  return added;
+}
+
 module.exports = async (req, res) => {
   try {
     const admin = await requireAdmin(req, res); if (!admin) return;
     if (req.method === 'GET') {
+      await ensureDefaultSiteMedia();
       const rows = await db('site_media?select=*&order=created_at.desc');
       return json(res, 200, { media: rows || [] });
     }
