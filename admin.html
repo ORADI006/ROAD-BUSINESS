@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administration média — ROAD BUSINESS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">RB</div>
+      <p class="eyebrow">ESPACE SÉCURISÉ</p>
+      <h1>Administration</h1>
+      <p class="muted">Connectez-vous pour gérer les médias de ROAD BUSINESS.</p>
+      <label>Adresse e-mail<input id="email" type="email" autocomplete="username" required placeholder="admin@roadbusiness.net"></label>
+      <label>Mot de passe<input id="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"></label>
+      <button class="primary-btn" type="submit">Se connecter <span>→</span></button>
+      <p id="loginMessage" class="message" role="status"></p>
+      <a class="back-link" href="/">← Retour au site</a>
+    </form>
+  </main>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark small">RB</span><span>ROAD <b>BUSINESS</b><small>MEDIA CONTROL</small></span></a>
+      <div class="side-label">ESPACE DE TRAVAIL</div>
+      <button class="side-link active" type="button"><span>▦</span> Bibliothèque média</button>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><span class="user-dot"></span><span id="userEmail">Administrateur</span></div>
+        <button id="logoutBtn" class="logout-btn" type="button">↪ Déconnexion</button>
+        <a class="site-link" href="/">↗ Voir le site public</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow">CONTENU DU SITE</p><h1>Bibliothèque média</h1></div>
+        <a href="/" class="view-site">Voir le site <span>↗</span></a>
+      </header>
+
+      <section class="welcome-row">
+        <div><h2>Gérez votre identité visuelle.</h2><p>Ajoutez, remplacez et organisez les photos visibles sur votre site.</p></div>
+        <div class="stats-card"><span class="stats-icon">▧</span><div><strong id="mediaCount">0</strong><small>MÉDIAS ENREGISTRÉS</small></div></div>
+      </section>
+
+      <section class="upload-panel">
+        <div class="panel-heading"><div><span class="eyebrow">IMPORTER UN FICHIER</span><h2>Ajouter un média</h2></div><span class="secure-pill">● Stockage sécurisé</span></div>
+        <form id="uploadForm" class="upload-form">
+          <label class="drop-zone" for="mediaFile">
+            <span class="upload-icon">↑</span><strong>Choisir une image ou une vidéo</strong>
+            <span>JPG, PNG, WEBP, GIF, MP4, WEBM — 15 Mo maximum</span>
+            <span id="fileName" class="file-name">Aucun fichier sélectionné</span>
+          </label>
+          <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm" required hidden>
+          <div class="upload-fields">
+            <label>Nom du média<input id="mediaLabel" type="text" maxlength="120" placeholder="Ex. Camion de livraison"></label>
+            <label>Affecter à une rubrique
+              <select id="mediaSlot">
+                <option value="">Conserver dans la bibliothèque</option>
+                <option value="hero">Accueil — image principale</option>
+                <option value="about">À propos — photo de présentation</option>
+                <option value="material_sand">Matériaux — Sable</option>
+                <option value="material_gravel">Matériaux — Gravier</option>
+                <option value="material_stone">Matériaux — Moellon</option>
+                <option value="vehicle_1">Véhicules — Photo 1</option>
+                <option value="vehicle_2">Véhicules — Photo 2</option>
+                <option value="vehicle_3">Véhicules — Photo 3</option>
+              </select>
+            </label>
+            <button class="primary-btn upload-btn" type="submit">Téléverser le média <span>↑</span></button>
+          </div>
+        </form>
+        <p id="uploadMessage" class="message" role="status"></p>
+      </section>
+
+      <section class="library-section">
+        <div class="library-heading"><div><span class="eyebrow">VOS FICHIERS</span><h2>Tous les médias</h2></div><input id="searchMedia" class="search-input" type="search" placeholder="Rechercher un média…"></div>
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all" type="button">Tous</button>
+          <button class="filter-btn" data-filter="assigned" type="button">Utilisés sur le site</button>
+          <button class="filter-btn" data-filter="free" type="button">Non affectés</button>
+        </div>
+        <div id="mediaGrid" class="media-grid"><div class="empty-state">Chargement de la bibliothèque…</div></div>
+      </section>
+      <footer class="admin-footer">ROAD BUSINESS · Administration des médias <span>© 2026</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
