@@ -1,4 +1,4 @@
-const { json, readBody, db, requireAdmin, requireOrigin, crypto } = require('./_lib');
+const { json, readBody, db, requireAdmin, requireOrigin, crypto } = require('../lib/server-auth');
 const BUCKET = 'road-business-media';
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
