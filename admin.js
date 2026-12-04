@@ -1,5 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const refreshIcons = () => { if (window.lucide?.createIcons) window.lucide.createIcons({attrs:{'stroke-width':2}}); };
+  function applyTheme(theme){document.documentElement.dataset.theme=theme;try{localStorage.setItem('rb-admin-theme',theme)}catch{}const button=$('themeToggle');if(button){button.innerHTML=theme==='dark'?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';button.setAttribute('aria-label',theme==='dark'?'Activer le mode clair':'Activer le mode sombre');button.title=theme==='dark'?'Activer le mode clair':'Activer le mode sombre';refreshIcons();}}
+
   const SUPABASE_URL = 'https://wlilhuabdhbeqzfsnzsx.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Y4j8-gqM25IVAg5dYTUOgQ_sgsPrpuc';
   const slots = [['hero','Accueil — image principale'],['about','À propos — présentation'],['material_sand','Matériaux — Sable'],['material_gravel','Matériaux — Gravier'],['material_stone','Matériaux — Moellon'],['vehicle_1','Véhicules — Photo 1'],['vehicle_2','Véhicules — Photo 2'],['vehicle_3','Véhicules — Photo 3']];
@@ -30,6 +33,8 @@
     $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',admins:'Administrateurs'})[view];
   }
   document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
+  $('themeToggle')?.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
   async function checkSession(){
     try{const data=await api('/api/auth/me');showApp(data.admin);return}
@@ -61,9 +66,10 @@
     $('mediaGrid').innerHTML=items.map(item=>{
       const preview=item.mime_type.startsWith('video/')?'<video src="'+escapeHtml(item.public_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+escapeHtml(item.public_url)+'" alt="'+escapeHtml(item.file_name)+'" loading="lazy">';
       const options='<option value="">Bibliothèque — non affecté</option>'+slots.map(([key,label])=>'<option value="'+key+'" '+(item.slot===key?'selected':'')+'>'+escapeHtml(label)+'</option>').join('');
-      const replaceControl=item.slot?'<div class="media-replace-control"><button type="button" class="replace-media-btn" data-replace="'+item.slot+'" style="width:100%;margin-top:10px;padding:10px 12px;border:1px solid rgba(37,99,235,.24);border-radius:12px;background:rgba(37,99,235,.08);color:#2563eb;font-weight:700;cursor:pointer">↻ Remplacer la photo</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-replace-input="'+item.slot+'" hidden></div>':'';
+      const replaceControl=item.slot?'<div class="media-replace-control"><button type="button" class="replace-media-btn" data-replace="'+item.slot+'" style="width:100%;margin-top:10px;padding:10px 12px;border:1px solid rgba(37,99,235,.24);border-radius:12px;background:rgba(37,99,235,.08);color:#2563eb;font-weight:700;cursor:pointer"><i data-lucide=\"refresh-cw\" aria-hidden=\"true\"></i> Remplacer la photo</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-replace-input="'+item.slot+'" hidden></div>':'';
       return '<article class="media-card"><div class="media-preview">'+preview+'<span class="type-tag">'+(item.mime_type.startsWith('video/')?'VIDÉO':'IMAGE')+'</span></div><div class="media-info"><strong title="'+escapeHtml(item.file_name)+'">'+escapeHtml(item.file_name)+'</strong><small>'+formatSize(Number(item.file_size))+' · '+new Date(item.created_at).toLocaleDateString('fr-FR')+'</small><label class="slot-label">Emplacement<select class="slot-select" data-id="'+item.id+'">'+options+'</select></label>'+replaceControl+'<div class="media-actions"><a href="'+escapeHtml(item.public_url)+'" target="_blank" rel="noopener">Aperçu ↗</a><button class="delete-btn" data-delete="'+item.id+'">Supprimer</button></div></div></article>';
     }).join('');
+    refreshIcons();
     document.querySelectorAll('.slot-select').forEach(select=>select.addEventListener('change',()=>assignSlot(select.dataset.id,select.value)));
     document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',()=>deleteMedia(button.dataset.delete)));
     document.querySelectorAll('[data-replace]').forEach(button=>button.addEventListener('click',()=>document.querySelector('[data-replace-input="'+button.dataset.replace+'"]').click()));
@@ -115,6 +121,7 @@
   }
   function renderAdmins(){
     $('adminsList').innerHTML=admins.map(admin=>'<article class="admin-row"><div class="admin-identity"><span class="admin-avatar">'+escapeHtml(admin.email.slice(0,2).toUpperCase())+'</span><span><b>'+escapeHtml(admin.email)+'</b><small>Ajouté le '+new Date(admin.created_at).toLocaleDateString('fr-FR')+'</small></span></div><div class="admin-row-actions"><span class="admin-role '+(admin.role==='super_admin'?'super':'')+'">'+(admin.role==='super_admin'?'SUPER ADMIN':'ADMIN')+'</span>'+(admin.role==='super_admin'?'':'<button class="remove-admin" data-remove="'+admin.id+'">Retirer</button>')+'</div></article>').join('')||'<div class="empty-state">Aucun compte administrateur.</div>';
+    refreshIcons();
     document.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>removeAdmin(button.dataset.remove)));
   }
   $('createAdminForm').addEventListener('submit',async e=>{
@@ -124,5 +131,7 @@
   });
   $('copyPassword').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('generatedPassword').textContent);notify('Mot de passe copié.')}catch{notify('Copie impossible sur cet appareil.',true)}});
   async function removeAdmin(id){const admin=admins.find(x=>x.id===id);if(!admin||!confirm('Retirer l’accès de '+admin.email+' ?'))return;try{await api('/api/admins',{method:'DELETE',body:JSON.stringify({id})});notify('Accès administrateur retiré.');await loadAdmins()}catch(err){notify(err.message,true)}}
+  applyTheme(document.documentElement.dataset.theme||'light');
+  refreshIcons();
   checkSession();
 })();
