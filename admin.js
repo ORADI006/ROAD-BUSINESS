@@ -62,8 +62,14 @@
       if (uploadError) throw uploadError;
       const { data: urlData } = client.storage.from(BUCKET).getPublicUrl(path);
       const payload = {slot:slot || null,storage_path:path,public_url:urlData.publicUrl,file_name:$('mediaLabel').value.trim() || file.name,mime_type:file.type,file_size:file.size};
-      const { error: insertError } = await client.from('site_media').insert(payload);
+      let previousPath = null;
+      if (slot) {
+        const { data: previous } = await client.from('site_media').select('id,storage_path').eq('slot',slot).maybeSingle();
+        previousPath = previous?.storage_path || null;
+      }
+      const { error: insertError } = await client.from('site_media').upsert(payload,{onConflict:'slot'});
       if (insertError) { await client.storage.from(BUCKET).remove([path]); throw insertError; }
+      if (previousPath && previousPath !== path) await client.storage.from(BUCKET).remove([previousPath]);
       $('uploadForm').reset(); $('fileName').textContent = 'Aucun fichier sélectionné'; $('mediaLabel').value = '';
       setMessage('uploadMessage','Média ajouté avec succès.'); notify('Média ajouté à la bibliothèque.'); await loadMedia();
     } catch (error) {
@@ -94,8 +100,20 @@
   async function assignSlot(id, slot) {
     const item = media.find(entry => entry.id === id); if (!item) return;
     if (slot && !item.mime_type.startsWith('image/')) { notify('Une vidéo ne peut pas remplacer une photo.',true); renderMedia(); return; }
+    let displaced = null;
+    if (slot) {
+      const { data } = await client.from('site_media').select('id').eq('slot',slot).neq('id',id).maybeSingle();
+      displaced = data;
+    }
+    if (displaced) {
+      const { error: clearError } = await client.from('site_media').update({slot:null}).eq('id',displaced.id);
+      if (clearError) { notify('Impossible de libérer cet emplacement.',true); renderMedia(); return; }
+    }
     const { error } = await client.from('site_media').update({slot:slot || null}).eq('id',id);
-    if (error) { notify('Impossible de modifier cet emplacement.',true); renderMedia(); return; }
+    if (error) {
+      if (displaced) await client.from('site_media').update({slot}).eq('id',displaced.id);
+      notify('Impossible de modifier cet emplacement.',true); renderMedia(); return;
+    }
     notify(slot ? 'Image affectée : '+slotName(slot) : 'Image retirée de la rubrique.'); await loadMedia();
   }
   async function deleteMedia(id) {
