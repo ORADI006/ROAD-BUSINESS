@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("rb-admin-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -45,43 +46,43 @@
       <a class="brand-lockup" href="/"><span class="brand-symbol">RB</span><span>ROAD <b>BUSINESS</b><small>CONTROL CENTER</small></span></a>
       <div class="side-caption">MENU PRINCIPAL</div>
       <nav class="side-nav">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span> Vue d’ensemble</button>
-        <button class="nav-item" data-view="media"><span class="nav-icon">▧</span> Bibliothèque média</button>
-        <button class="nav-item" data-view="admins" id="adminsNav"><span class="nav-icon">♙</span> Administrateurs</button>
+        <button class="nav-item active" data-view="overview"><i class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></i> Vue d’ensemble</button>
+        <button class="nav-item" data-view="media"><i class="nav-icon" data-lucide="images" aria-hidden="true"></i> Bibliothèque média</button>
+        <button class="nav-item" data-view="admins" id="adminsNav"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i> Administrateurs</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="account-card"><span class="account-avatar" id="accountInitials">RB</span><span><b id="accountEmail">Administrateur</b><small id="accountRole">ADMINISTRATEUR</small></span></div>
-        <button id="logoutBtn" class="logout-btn"><span>↪</span> Déconnexion</button>
-        <a class="site-shortcut" href="/">↗ Ouvrir le site public</a>
+        <button id="logoutBtn" class="logout-btn"><i data-lucide="log-out" aria-hidden="true"></i> Déconnexion</button>
+        <a class="site-shortcut" href="/"><i data-lucide="external-link" aria-hidden="true"></i> Ouvrir le site public</a>
       </div>
     </aside>
     <main class="workspace">
       <header class="workspace-top">
         <div><span class="eyebrow">ROAD BUSINESS / ADMINISTRATION</span><h1 id="pageTitle">Vue d’ensemble</h1></div>
-        <div class="top-actions"><span class="live-indicator"><i></i> Espace sécurisé</span><a class="site-button" href="/">Voir le site <span>↗</span></a></div>
+        <div class="top-actions"><span class="live-indicator"><i></i> Espace sécurisé</span><a class="site-button" href="/">Voir le site <i data-lucide="external-link" aria-hidden="true"></i></a><button id="themeToggle" class="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Changer le thème"><i data-lucide="moon"></i></button></div>
       </header>
 
       <section class="view-panel active" id="view-overview">
         <div class="welcome-banner glass-panel"><div><span class="eyebrow">TABLEAU DE BORD</span><h2>Bonjour, <span id="welcomeName">Administrateur</span>.</h2><p>Voici un aperçu de votre espace ROAD BUSINESS.</p></div><div class="banner-orb"><span>RB</span></div><div class="banner-lines"></div></div>
         <div class="stats-grid">
-          <article class="stat-card glass-panel"><span class="stat-icon">▧</span><span class="stat-label">MÉDIAS ENREGISTRÉS</span><strong id="overviewMediaCount">—</strong><small>Photos et vidéos de votre site</small></article>
-          <article class="stat-card glass-panel"><span class="stat-icon">♙</span><span class="stat-label">COMPTES ADMIN</span><strong id="overviewAdminCount">—</strong><small>Accès actifs à la plateforme</small></article>
-          <article class="stat-card glass-panel"><span class="stat-icon">◈</span><span class="stat-label">RUBRIQUES VISUELLES</span><strong>8</strong><small>Emplacements sur le site public</small></article>
+          <article class="stat-card glass-panel"><span class="stat-icon"><i data-lucide="images"></i></span><span class="stat-label">MÉDIAS ENREGISTRÉS</span><strong id="overviewMediaCount">—</strong><small>Photos et vidéos de votre site</small></article>
+          <article class="stat-card glass-panel"><span class="stat-icon"><i data-lucide="users"></i></span><span class="stat-label">COMPTES ADMIN</span><strong id="overviewAdminCount">—</strong><small>Accès actifs à la plateforme</small></article>
+          <article class="stat-card glass-panel"><span class="stat-icon"><i data-lucide="panels-top-left"></i></span><span class="stat-label">RUBRIQUES VISUELLES</span><strong>8</strong><small>Emplacements sur le site public</small></article>
         </div>
         <div class="overview-grid">
-          <article class="quick-card glass-panel"><div class="section-head"><div><span class="eyebrow">CONTENU DU SITE</span><h3>Bibliothèque média</h3></div><span class="soft-icon">▧</span></div><p>Ajoutez ou remplacez les photos des matériaux, des véhicules et des différentes rubriques de ROAD BUSINESS.</p><button class="text-action" data-go="media">Gérer les médias <span>→</span></button></article>
-          <article class="quick-card glass-panel" id="adminQuickCard"><div class="section-head"><div><span class="eyebrow">ÉQUIPE & ACCÈS</span><h3>Gestion des administrateurs</h3></div><span class="soft-icon">♙</span></div><p>Créez des accès pour les membres de votre équipe et partagez leurs mots de passe temporaires en toute sécurité.</p><button class="text-action" data-go="admins">Gérer les accès <span>→</span></button></article>
+          <article class="quick-card glass-panel"><div class="section-head"><div><span class="eyebrow">CONTENU DU SITE</span><h3>Bibliothèque média</h3></div><span class="soft-icon"><i data-lucide="image"></i></span></div><p>Ajoutez ou remplacez les photos des matériaux, des véhicules et des différentes rubriques de ROAD BUSINESS.</p><button class="text-action" data-go="media">Gérer les médias <span>→</span></button></article>
+          <article class="quick-card glass-panel" id="adminQuickCard"><div class="section-head"><div><span class="eyebrow">ÉQUIPE & ACCÈS</span><h3>Gestion des administrateurs</h3></div><span class="soft-icon"><i data-lucide="user-round-cog"></i></span></div><p>Créez des accès pour les membres de votre équipe et partagez leurs mots de passe temporaires en toute sécurité.</p><button class="text-action" data-go="admins">Gérer les accès <span>→</span></button></article>
         </div>
       </section>
 
       <section class="view-panel" id="view-media">
         <div class="page-intro"><div><span class="eyebrow">IDENTITÉ VISUELLE</span><h2>Votre bibliothèque média</h2><p>Organisez les visuels affichés sur le site public.</p></div><span class="count-chip"><b id="mediaCount">0</b> médias</span></div>
         <div class="upload-card glass-panel">
-          <div class="section-head"><div><span class="eyebrow">IMPORTER UN FICHIER</span><h3>Ajouter un nouveau média</h3><p>Formats JPG, PNG, WEBP, GIF, SVG, MP4 ou WEBM · 15 Mo maximum.</p></div><span class="upload-mark">↑</span></div>
+          <div class="section-head"><div><span class="eyebrow">IMPORTER UN FICHIER</span><h3>Ajouter un nouveau média</h3><p>Formats JPG, PNG, WEBP, GIF, SVG, MP4 ou WEBM · 15 Mo maximum.</p></div><span class="upload-mark"><i data-lucide="upload-cloud"></i></span></div>
           <form id="uploadForm" class="upload-form">
-            <label class="drop-zone" for="mediaFile"><span class="drop-icon">↑</span><b>Déposez votre fichier ou cliquez pour parcourir</b><small id="fileName">Aucun fichier sélectionné</small></label>
+            <label class="drop-zone" for="mediaFile"><span class="drop-icon"><i data-lucide="cloud-upload"></i></span><b>Déposez votre fichier ou cliquez pour parcourir</b><small id="fileName">Aucun fichier sélectionné</small></label>
             <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm" hidden>
-            <div class="upload-fields"><label>Nom du média<input id="mediaLabel" maxlength="120" placeholder="Ex. Camion de livraison"></label><label>Emplacement sur le site<select id="mediaSlot"><option value="">Bibliothèque — non affecté</option><option value="hero">Accueil — image principale</option><option value="about">À propos — présentation</option><option value="material_sand">Matériaux — Sable</option><option value="material_gravel">Matériaux — Gravier</option><option value="material_stone">Matériaux — Moellon</option><option value="vehicle_1">Véhicules — Photo 1</option><option value="vehicle_2">Véhicules — Photo 2</option><option value="vehicle_3">Véhicules — Photo 3</option></select></label><button class="primary-btn upload-submit" type="submit">Téléverser <span>↑</span></button></div>
+            <div class="upload-fields"><label>Nom du média<input id="mediaLabel" maxlength="120" placeholder="Ex. Camion de livraison"></label><label>Emplacement sur le site<select id="mediaSlot"><option value="">Bibliothèque — non affecté</option><option value="hero">Accueil — image principale</option><option value="about">À propos — présentation</option><option value="material_sand">Matériaux — Sable</option><option value="material_gravel">Matériaux — Gravier</option><option value="material_stone">Matériaux — Moellon</option><option value="vehicle_1">Véhicules — Photo 1</option><option value="vehicle_2">Véhicules — Photo 2</option><option value="vehicle_3">Véhicules — Photo 3</option></select></label><button class="primary-btn upload-submit" type="submit">Téléverser <i data-lucide="upload" aria-hidden="true"></i></button></div>
           </form><p id="uploadMessage" class="form-message"></p>
         </div>
         <div class="library-toolbar"><div><span class="eyebrow">VOS FICHIERS</span><h3>Tous les médias</h3></div><input id="searchMedia" class="search-input" type="search" placeholder="Rechercher un média…"></div>
@@ -91,7 +92,7 @@
 
       <section class="view-panel" id="view-admins">
         <div class="page-intro"><div><span class="eyebrow">ÉQUIPE & PERMISSIONS</span><h2>Administrateurs</h2><p>Le Super Admin contrôle les accès à la plateforme.</p></div><span class="role-chip">SUPER ADMIN CONTROL</span></div>
-        <div class="admin-create-card glass-panel"><div><span class="eyebrow">NOUVEL ACCÈS</span><h3>Ajouter un administrateur</h3><p>Saisissez uniquement son adresse e-mail. Un mot de passe temporaire sera généré automatiquement.</p></div><form id="createAdminForm"><label class="sr-only" for="newAdminEmail">Adresse e-mail</label><input id="newAdminEmail" type="email" required placeholder="adresse@exemple.com"><button class="primary-btn" type="submit">Créer l’accès <span>＋</span></button></form><p id="adminMessage" class="form-message"></p><div id="credentialReveal" class="credential-reveal" hidden><div><span class="eyebrow">MOT DE PASSE TEMPORAIRE</span><strong id="generatedPassword"></strong><small>Copiez ce mot de passe maintenant et transmettez-le à l’administrateur. Il ne sera plus affiché après fermeture.</small></div><button id="copyPassword" class="copy-btn" type="button">Copier</button></div></div>
+        <div class="admin-create-card glass-panel"><div><span class="eyebrow">NOUVEL ACCÈS</span><h3>Ajouter un administrateur</h3><p>Saisissez uniquement son adresse e-mail. Un mot de passe temporaire sera généré automatiquement.</p></div><form id="createAdminForm"><label class="sr-only" for="newAdminEmail">Adresse e-mail</label><input id="newAdminEmail" type="email" required placeholder="adresse@exemple.com"><button class="primary-btn" type="submit">Créer l’accès <i data-lucide="user-plus" aria-hidden="true"></i></button></form><p id="adminMessage" class="form-message"></p><div id="credentialReveal" class="credential-reveal" hidden><div><span class="eyebrow">MOT DE PASSE TEMPORAIRE</span><strong id="generatedPassword"></strong><small>Copiez ce mot de passe maintenant et transmettez-le à l’administrateur. Il ne sera plus affiché après fermeture.</small></div><button id="copyPassword" class="copy-btn" type="button"><i data-lucide="copy"></i> Copier</button></div></div>
         <div class="library-toolbar"><div><span class="eyebrow">COMPTES ET RÔLES</span><h3>Accès enregistrés</h3></div><span class="count-chip" id="adminCount">0 compte</span></div>
         <div id="adminsList" class="admins-list"><div class="empty-state">Chargement des administrateurs…</div></div>
       </section>
@@ -99,6 +100,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
