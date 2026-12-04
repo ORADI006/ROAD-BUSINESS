@@ -1,4 +1,4 @@
-const { json, readBody, db, verifyPassword, setSessionCookie, requireOrigin, crypto } = require('../_lib');
+const { json, readBody, db, verifyPassword, setSessionCookie, requireOrigin, crypto } = require('../../lib/server-auth');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return json(res, 405, { error: 'Méthode non autorisée.' });
   if (!requireOrigin(req, res)) return;
