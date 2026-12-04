@@ -1,4 +1,4 @@
-const { json, requireAdmin } = require('../_lib');
+const { json, requireAdmin } = require('../../lib/server-auth');
 module.exports = async (req, res) => {
   try {
     if (req.method !== 'GET') return json(res, 405, { error: 'Méthode non autorisée.' });
