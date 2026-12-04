@@ -12,6 +12,46 @@ module.exports = async (req, res) => {
     if (!requireOrigin(req, res)) return;
     if (req.method === 'POST') {
       const body = await readBody(req);
+      if (body.action === 'import_existing') {
+        const sources = [
+          { slot: 'hero', file: 'RB.jpg', label: 'Accueil — image principale' },
+          { slot: 'about', file: 'AP.jpg', label: 'À propos — présentation' },
+          { slot: 'material_sand', file: 'sable.jpg', label: 'Matériaux — Sable' },
+          { slot: 'material_gravel', file: 'gravier.jpg', label: 'Matériaux — Gravier' },
+          { slot: 'material_stone', file: 'moellon.jpg', label: 'Matériaux — Moellon' },
+          { slot: 'vehicle_1', file: 'car1.jpeg', label: 'Véhicules — Toyota Vellfire' },
+          { slot: 'vehicle_2', file: 'car2.jpeg', label: 'Véhicules — Mazda CX-5' },
+          { slot: 'vehicle_3', file: 'car3.jpeg', label: 'Véhicules — Toyota Raum' }
+        ];
+        const imported = [];
+        for (const item of sources) {
+          const source = await fetch('https://roadbusiness.net/images/' + item.file, { cache: 'no-store' });
+          if (!source.ok) throw new Error('Image source inaccessible : ' + item.file);
+          const mime = source.headers.get('content-type') || (item.file.endsWith('.png') ? 'image/png' : 'image/jpeg');
+          if (!mime.startsWith('image/')) throw new Error('Format image invalide : ' + item.file);
+          const buffer = await source.arrayBuffer();
+          if (!buffer.byteLength || buffer.byteLength > 15 * 1024 * 1024) throw new Error('Taille invalide : ' + item.file);
+          const path = 'site-initial/' + item.slot + '-' + item.file;
+          const upload = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + path, {
+            method: 'POST',
+            headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': mime, 'x-upsert': 'true' },
+            body: buffer
+          });
+          if (!upload.ok) {
+            const details = await upload.json().catch(() => ({}));
+            throw new Error(details.message || 'Échec du stockage de ' + item.file);
+          }
+          await db('site_media?slot=eq.' + encodeURIComponent(item.slot), { method: 'DELETE' });
+          const publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + path;
+          const rows = await db('site_media', {
+            method: 'POST',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({ slot: item.slot, storage_path: path, public_url: publicUrl, file_name: item.label, mime_type: mime, file_size: buffer.byteLength })
+          });
+          imported.push(rows[0]);
+        }
+        return json(res, 200, { imported: imported.length, media: imported });
+      }
       if (body.action === 'sign') {
         const mime = String(body.mimeType || '');
         const allowed = ['image/jpeg','image/png','image/webp','image/gif','image/svg+xml','video/mp4','video/webm'];
