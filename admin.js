@@ -68,6 +68,23 @@
   }
   $('searchMedia').addEventListener('input',renderMedia);
   document.querySelectorAll('.filter-btn').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b===button));filter=button.dataset.filter;renderMedia()}));
+  const importCurrentMediaButton=document.createElement('button');
+  importCurrentMediaButton.type='button';
+  importCurrentMediaButton.className='primary-btn';
+  importCurrentMediaButton.textContent='Importer les 8 visuels actuels du site ↗';
+  importCurrentMediaButton.style.marginBottom='18px';
+  $('view-media').querySelector('.page-intro').insertAdjacentElement('afterend',importCurrentMediaButton);
+  importCurrentMediaButton.addEventListener('click',async()=>{
+    if(!confirm('Importer les 8 images actuellement utilisées sur le site et les associer à leurs emplacements ? Les visuels déjà affectés à ces 8 rubriques seront remplacés dans la bibliothèque.'))return;
+    importCurrentMediaButton.disabled=true;
+    importCurrentMediaButton.textContent='Importation des images en cours…';
+    try{
+      const result=await api('/api/media',{method:'POST',body:JSON.stringify({action:'import_existing'})});
+      await loadMedia();
+      notify(result.imported+' visuels du site ajoutés à la bibliothèque.');
+    }catch(err){notify(err.message,true)}
+    finally{importCurrentMediaButton.disabled=false;importCurrentMediaButton.textContent='Importer les 8 visuels actuels du site ↗'}
+  });
   $('mediaFile').addEventListener('change',()=>{const file=$('mediaFile').files[0];$('fileName').textContent=file?file.name+' · '+formatSize(file.size):'Aucun fichier sélectionné';if(file&&!$('mediaLabel').value)$('mediaLabel').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ')});
   $('uploadForm').addEventListener('submit',async e=>{
     e.preventDefault();const file=$('mediaFile').files[0];if(!file)return;
