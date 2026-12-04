@@ -1793,6 +1793,44 @@ html[data-theme="dark"] .material-body p,
 html[data-theme="dark"] .vehicle-body,
 html[data-theme="dark"] .service-card p,
 html[data-theme="dark"] .testimonial-card blockquote { color: var(--gray-subtle); }
+/* CTA: contraste dédié au thème sombre */
+html[data-theme="dark"] .cta-section {
+    background: linear-gradient(120deg, #101d31 0%, #0b1424 55%, #101f35 100%);
+    color: #f8fafc;
+    border-top: 1px solid rgba(120,181,255,.16);
+    border-bottom: 1px solid rgba(120,181,255,.12);
+}
+html[data-theme="dark"] .cta-section::before {
+    background: radial-gradient(circle, rgba(59,130,208,.24) 0%, rgba(59,130,208,.07) 38%, transparent 72%);
+}
+html[data-theme="dark"] .cta-section h2 {
+    color: #f8fafc;
+    text-shadow: 0 2px 18px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .cta-section p {
+    color: #c5d1e0;
+}
+html[data-theme="dark"] .cta-section .btn-white {
+    background: #f8fafc;
+    color: #102039;
+    border: 1px solid #f8fafc;
+}
+html[data-theme="dark"] .cta-section .btn-white:hover {
+    background: #dbeafe;
+    color: #102039;
+    border-color: #dbeafe;
+}
+html[data-theme="dark"] .cta-section .btn-outline-white {
+    color: #f8fafc;
+    border-color: rgba(226,237,250,.62);
+    background: rgba(255,255,255,.025);
+}
+html[data-theme="dark"] .cta-section .btn-outline-white:hover {
+    background: rgba(120,181,255,.12);
+    border-color: #8dbdff;
+    color: #ffffff;
+}
+
 html[data-theme="dark"] .why-section { background: #070f1e; }
 html[data-theme="dark"] .footer { background: #050b15; }
 html[data-theme="dark"] .map-link-row { background: rgba(5,11,21,.94); }
