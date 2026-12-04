@@ -1,4 +1,4 @@
-const { json, readBody, db, hashPassword, requireAdmin, requireOrigin, crypto } = require('./_lib');
+const { json, readBody, db, hashPassword, requireAdmin, requireOrigin, crypto } = require('../lib/server-auth');
 module.exports = async (req, res) => {
   try {
     const actor = await requireAdmin(req, res); if (!actor) return;
