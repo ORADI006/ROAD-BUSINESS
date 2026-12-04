@@ -73,7 +73,7 @@
                 </div>
             </div>
             <div class="hero-image-wrapper">
-                <img class="hero-image" src="images/RB.jpg" alt="Photo de présentation ROAD BUSINESS">
+                <img class="hero-image" src="images/RB.jpg" alt="Photo de présentation ROAD BUSINESS" data-media-slot="hero">
             </div>
         </div>
     </section>
@@ -207,7 +207,7 @@
                     <a href="#contact" class="btn btn-primary" style="margin-top:20px;">EN SAVOIR PLUS</a>
                 </div>
                 <div class="about-image reveal reveal-delay-1">
-                    <img id="aboutImage" src="images/AP.jpg" alt="Road Business Sarl - équipe et activité professionnelle" class="about-photo">
+                    <img id="aboutImage" src="images/AP.jpg" alt="Road Business Sarl - équipe et activité professionnelle" class="about-photo" data-media-slot="about">
                 </div>
             </div>
         </div>
@@ -224,7 +224,7 @@
             <div class="materials-grid">
                 <div class="material-card reveal">
                     <div class="material-image material-image-photo">
-                        <img src="images/sable.jpg" alt="Camion déversant du sable de construction">
+                        <img src="images/sable.jpg" alt="Camion déversant du sable de construction" data-media-slot="material_sand">
                     </div>
                     <div class="material-body">
                         <h3>Sable</h3>
@@ -234,7 +234,7 @@
                 </div>
                 <div class="material-card reveal reveal-delay-1">
                     <div class="material-image material-image-photo">
-                        <img src="images/gravier.jpg" alt="Camion chargé de gravier de construction">
+                        <img src="images/gravier.jpg" alt="Camion chargé de gravier de construction" data-media-slot="material_gravel">
                     </div>
                     <div class="material-body">
                         <h3>Gravier</h3>
@@ -244,7 +244,7 @@
                 </div>
                 <div class="material-card reveal reveal-delay-2">
                     <div class="material-image material-image-photo">
-                        <img src="images/moellon.jpg" alt="Moellon de construction destiné aux fondations et aux murs">
+                        <img src="images/moellon.jpg" alt="Moellon de construction destiné aux fondations et aux murs" data-media-slot="material_stone">
                     </div>
                     <div class="material-body">
                         <h3>Moellon</h3>
@@ -267,7 +267,7 @@
             <div class="vehicles-grid">
                 <div class="vehicle-card reveal">
                     <div class="vehicle-image vehicle-image-photo">
-                        <img src="images/car1.jpeg" alt="Toyota Vellfire blanc">
+                        <img src="images/car1.jpeg" alt="Toyota Vellfire blanc" data-media-slot="vehicle_1">
                     </div>
                     <div class="vehicle-body">
                         <h3>Toyota Vellfire</h3>
@@ -283,7 +283,7 @@
                 </div>
                 <div class="vehicle-card reveal reveal-delay-1">
                     <div class="vehicle-image vehicle-image-photo mazda-image">
-                        <img src="images/car2.jpeg" alt="Mazda CX-5 rouge">
+                        <img src="images/car2.jpeg" alt="Mazda CX-5 rouge" data-media-slot="vehicle_2">
                     </div>
                     <div class="vehicle-body">
                         <h3>Mazda CX-5</h3>
@@ -299,7 +299,7 @@
                 </div>
                 <div class="vehicle-card reveal reveal-delay-2">
                     <div class="vehicle-image vehicle-image-photo raum-image">
-                        <img src="images/car3.jpeg" alt="Toyota Raum gris">
+                        <img src="images/car3.jpeg" alt="Toyota Raum gris" data-media-slot="vehicle_3">
                     </div>
                     <div class="vehicle-body">
                         <h3>Toyota Raum</h3>
@@ -741,30 +741,29 @@
             });
         });
 
-        // ===== ABOUT IMAGE ROTATION =====
-        const aboutImage = document.getElementById('aboutImage');
-        if (aboutImage) {
-            const aboutImages = ['images/AP.jpg', 'images/VP.jpg'];
-            let aboutIndex = 0;
-
-            setInterval(() => {
-                aboutIndex = (aboutIndex + 1) % aboutImages.length;
-                aboutImage.style.opacity = '0';
-
-                setTimeout(() => {
-                    aboutImage.src = aboutImages[aboutIndex];
-                    aboutImage.alt = aboutIndex === 0
-                        ? 'Road Business Sarl - équipe et activité professionnelle'
-                        : 'Road Business Sarl - présentation de l’entreprise';
-                    aboutImage.style.opacity = '1';
-                }, 250);
-            }, 10000);
-        }
-
         // ===== SUPABASE TESTIMONIALS =====
         const supabaseUrl = 'https://wlilhuabdhbeqzfsnzsx.supabase.co';
         const supabaseKey = 'sb_publishable_Y4j8-gqM25IVAg5dYTUOgQ_sgsPrpuc';
         const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        // ===== DYNAMIC SITE MEDIA (managed from /admin.html) =====
+        async function loadManagedSiteMedia() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('site_media')
+                    .select('slot, public_url')
+                    .not('slot', 'is', null);
+                if (error) throw error;
+                const mediaBySlot = Object.fromEntries((data || []).map(item => [item.slot, item.public_url]));
+                document.querySelectorAll('img[data-media-slot]').forEach(image => {
+                    const managedUrl = mediaBySlot[image.dataset.mediaSlot];
+                    if (managedUrl) image.src = managedUrl;
+                });
+            } catch (error) {
+                console.warn('Médias administrés indisponibles : les images locales sont conservées.', error);
+            }
+        }
+        loadManagedSiteMedia();
         const testimonialsList = document.getElementById('testimonialsList');
 
         const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, char => ({
