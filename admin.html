@@ -4,93 +4,101 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Administration média — ROAD BUSINESS</title>
+  <meta name="theme-color" content="#102b4e">
+  <title>Administration — ROAD BUSINESS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <main id="loginView" class="login-wrap">
-    <form id="loginForm" class="login-card">
-      <div class="brand-mark">RB</div>
-      <p class="eyebrow">ESPACE SÉCURISÉ</p>
-      <h1>Administration</h1>
-      <p class="muted">Connectez-vous pour gérer les médias de ROAD BUSINESS.</p>
-      <label>Adresse e-mail<input id="email" type="email" autocomplete="username" required placeholder="admin@roadbusiness.net"></label>
-      <label>Mot de passe<input id="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"></label>
-      <button class="primary-btn" type="submit">Se connecter <span>→</span></button>
-      <p id="loginMessage" class="message" role="status"></p>
-      <a class="back-link" href="/">← Retour au site</a>
-    </form>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main id="authView" class="auth-layout">
+    <section class="auth-brand glass-panel">
+      <a class="brand-lockup" href="/"><span class="brand-symbol">RB</span><span>ROAD <b>BUSINESS</b><small>MATÉRIAUX · LOGISTIQUE · VÉHICULES</small></span></a>
+      <div class="auth-brand-copy"><span class="eyebrow">ESPACE DE GESTION</span><h1>Votre activité.<br><em>En mouvement.</em></h1><p>Un espace centralisé pour piloter les médias et les accès de votre plateforme ROAD BUSINESS.</p></div>
+      <div class="auth-brand-foot"><span class="pulse-dot"></span> Plateforme d’administration sécurisée <span>·</span> Lubumbashi, RDC</div>
+    </section>
+    <section class="auth-side">
+      <form id="loginForm" class="auth-card glass-panel">
+        <span class="eyebrow">BON RETOUR</span><h2>Connexion</h2><p class="muted">Accédez à votre espace de gestion.</p>
+        <label>Adresse e-mail<input id="email" type="email" autocomplete="username" required placeholder="vous@roadbusiness.net"></label>
+        <label>Mot de passe<input id="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"></label>
+        <button class="primary-btn" type="submit">Se connecter <span>↗</span></button>
+        <p id="loginMessage" class="form-message" role="status"></p>
+        <a class="back-link" href="/">← Retour au site public</a>
+      </form>
+      <form id="bootstrapForm" class="auth-card glass-panel" hidden>
+        <span class="eyebrow">PREMIÈRE CONFIGURATION</span><h2>Créer le Super Admin</h2><p class="muted">Cette étape n’est disponible qu’une seule fois. Définissez votre adresse et votre mot de passe principal.</p>
+        <label>Clé de configuration<input id="setupKey" type="password" autocomplete="off" required placeholder="Clé temporaire fournie pour l’installation"></label>
+        <label>Votre adresse e-mail<input id="setupEmail" type="email" autocomplete="email" required placeholder="vous@roadbusiness.net"></label>
+        <label>Mot de passe principal<input id="setupPassword" type="password" minlength="12" autocomplete="new-password" required placeholder="12 caractères minimum"></label>
+        <button class="primary-btn" type="submit">Initialiser le Super Admin <span>↗</span></button>
+        <p id="setupMessage" class="form-message" role="status"></p>
+        <a class="back-link" href="/">← Retour au site public</a>
+      </form>
+    </section>
   </main>
 
-  <div id="appView" class="app-shell" hidden>
-    <aside class="sidebar">
-      <a class="brand" href="/"><span class="brand-mark small">RB</span><span>ROAD <b>BUSINESS</b><small>MEDIA CONTROL</small></span></a>
-      <div class="side-label">ESPACE DE TRAVAIL</div>
-      <button class="side-link active" type="button"><span>▦</span> Bibliothèque média</button>
+  <div id="appView" class="app-layout" hidden>
+    <aside class="sidebar glass-panel">
+      <a class="brand-lockup" href="/"><span class="brand-symbol">RB</span><span>ROAD <b>BUSINESS</b><small>CONTROL CENTER</small></span></a>
+      <div class="side-caption">MENU PRINCIPAL</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span> Vue d’ensemble</button>
+        <button class="nav-item" data-view="media"><span class="nav-icon">▧</span> Bibliothèque média</button>
+        <button class="nav-item" data-view="admins" id="adminsNav"><span class="nav-icon">♙</span> Administrateurs</button>
+      </nav>
       <div class="sidebar-bottom">
-        <div class="user-chip"><span class="user-dot"></span><span id="userEmail">Administrateur</span></div>
-        <button id="logoutBtn" class="logout-btn" type="button">↪ Déconnexion</button>
-        <a class="site-link" href="/">↗ Voir le site public</a>
+        <div class="account-card"><span class="account-avatar" id="accountInitials">RB</span><span><b id="accountEmail">Administrateur</b><small id="accountRole">ADMINISTRATEUR</small></span></div>
+        <button id="logoutBtn" class="logout-btn"><span>↪</span> Déconnexion</button>
+        <a class="site-shortcut" href="/">↗ Ouvrir le site public</a>
       </div>
     </aside>
-
-    <main class="main-area">
-      <header class="topbar">
-        <div><p class="eyebrow">CONTENU DU SITE</p><h1>Bibliothèque média</h1></div>
-        <a href="/" class="view-site">Voir le site <span>↗</span></a>
+    <main class="workspace">
+      <header class="workspace-top">
+        <div><span class="eyebrow">ROAD BUSINESS / ADMINISTRATION</span><h1 id="pageTitle">Vue d’ensemble</h1></div>
+        <div class="top-actions"><span class="live-indicator"><i></i> Espace sécurisé</span><a class="site-button" href="/">Voir le site <span>↗</span></a></div>
       </header>
 
-      <section class="welcome-row">
-        <div><h2>Gérez votre identité visuelle.</h2><p>Ajoutez, remplacez et organisez les photos visibles sur votre site.</p></div>
-        <div class="stats-card"><span class="stats-icon">▧</span><div><strong id="mediaCount">0</strong><small>MÉDIAS ENREGISTRÉS</small></div></div>
-      </section>
-
-      <section class="upload-panel">
-        <div class="panel-heading"><div><span class="eyebrow">IMPORTER UN FICHIER</span><h2>Ajouter un média</h2></div><span class="secure-pill">● Stockage sécurisé</span></div>
-        <form id="uploadForm" class="upload-form">
-          <label class="drop-zone" for="mediaFile">
-            <span class="upload-icon">↑</span><strong>Choisir une image ou une vidéo</strong>
-            <span>JPG, PNG, WEBP, GIF, MP4, WEBM — 15 Mo maximum</span>
-            <span id="fileName" class="file-name">Aucun fichier sélectionné</span>
-          </label>
-          <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm" required hidden>
-          <div class="upload-fields">
-            <label>Nom du média<input id="mediaLabel" type="text" maxlength="120" placeholder="Ex. Camion de livraison"></label>
-            <label>Affecter à une rubrique
-              <select id="mediaSlot">
-                <option value="">Conserver dans la bibliothèque</option>
-                <option value="hero">Accueil — image principale</option>
-                <option value="about">À propos — photo de présentation</option>
-                <option value="material_sand">Matériaux — Sable</option>
-                <option value="material_gravel">Matériaux — Gravier</option>
-                <option value="material_stone">Matériaux — Moellon</option>
-                <option value="vehicle_1">Véhicules — Photo 1</option>
-                <option value="vehicle_2">Véhicules — Photo 2</option>
-                <option value="vehicle_3">Véhicules — Photo 3</option>
-              </select>
-            </label>
-            <button class="primary-btn upload-btn" type="submit">Téléverser le média <span>↑</span></button>
-          </div>
-        </form>
-        <p id="uploadMessage" class="message" role="status"></p>
-      </section>
-
-      <section class="library-section">
-        <div class="library-heading"><div><span class="eyebrow">VOS FICHIERS</span><h2>Tous les médias</h2></div><input id="searchMedia" class="search-input" type="search" placeholder="Rechercher un média…"></div>
-        <div class="filter-row">
-          <button class="filter-btn active" data-filter="all" type="button">Tous</button>
-          <button class="filter-btn" data-filter="assigned" type="button">Utilisés sur le site</button>
-          <button class="filter-btn" data-filter="free" type="button">Non affectés</button>
+      <section class="view-panel active" id="view-overview">
+        <div class="welcome-banner glass-panel"><div><span class="eyebrow">TABLEAU DE BORD</span><h2>Bonjour, <span id="welcomeName">Administrateur</span>.</h2><p>Voici un aperçu de votre espace ROAD BUSINESS.</p></div><div class="banner-orb"><span>RB</span></div><div class="banner-lines"></div></div>
+        <div class="stats-grid">
+          <article class="stat-card glass-panel"><span class="stat-icon">▧</span><span class="stat-label">MÉDIAS ENREGISTRÉS</span><strong id="overviewMediaCount">—</strong><small>Photos et vidéos de votre site</small></article>
+          <article class="stat-card glass-panel"><span class="stat-icon">♙</span><span class="stat-label">COMPTES ADMIN</span><strong id="overviewAdminCount">—</strong><small>Accès actifs à la plateforme</small></article>
+          <article class="stat-card glass-panel"><span class="stat-icon">◈</span><span class="stat-label">RUBRIQUES VISUELLES</span><strong>8</strong><small>Emplacements sur le site public</small></article>
         </div>
+        <div class="overview-grid">
+          <article class="quick-card glass-panel"><div class="section-head"><div><span class="eyebrow">CONTENU DU SITE</span><h3>Bibliothèque média</h3></div><span class="soft-icon">▧</span></div><p>Ajoutez ou remplacez les photos des matériaux, des véhicules et des différentes rubriques de ROAD BUSINESS.</p><button class="text-action" data-go="media">Gérer les médias <span>→</span></button></article>
+          <article class="quick-card glass-panel" id="adminQuickCard"><div class="section-head"><div><span class="eyebrow">ÉQUIPE & ACCÈS</span><h3>Gestion des administrateurs</h3></div><span class="soft-icon">♙</span></div><p>Créez des accès pour les membres de votre équipe et partagez leurs mots de passe temporaires en toute sécurité.</p><button class="text-action" data-go="admins">Gérer les accès <span>→</span></button></article>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-media">
+        <div class="page-intro"><div><span class="eyebrow">IDENTITÉ VISUELLE</span><h2>Votre bibliothèque média</h2><p>Organisez les visuels affichés sur le site public.</p></div><span class="count-chip"><b id="mediaCount">0</b> médias</span></div>
+        <div class="upload-card glass-panel">
+          <div class="section-head"><div><span class="eyebrow">IMPORTER UN FICHIER</span><h3>Ajouter un nouveau média</h3><p>Formats JPG, PNG, WEBP, GIF, SVG, MP4 ou WEBM · 15 Mo maximum.</p></div><span class="upload-mark">↑</span></div>
+          <form id="uploadForm" class="upload-form">
+            <label class="drop-zone" for="mediaFile"><span class="drop-icon">↑</span><b>Déposez votre fichier ou cliquez pour parcourir</b><small id="fileName">Aucun fichier sélectionné</small></label>
+            <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm" hidden>
+            <div class="upload-fields"><label>Nom du média<input id="mediaLabel" maxlength="120" placeholder="Ex. Camion de livraison"></label><label>Emplacement sur le site<select id="mediaSlot"><option value="">Bibliothèque — non affecté</option><option value="hero">Accueil — image principale</option><option value="about">À propos — présentation</option><option value="material_sand">Matériaux — Sable</option><option value="material_gravel">Matériaux — Gravier</option><option value="material_stone">Matériaux — Moellon</option><option value="vehicle_1">Véhicules — Photo 1</option><option value="vehicle_2">Véhicules — Photo 2</option><option value="vehicle_3">Véhicules — Photo 3</option></select></label><button class="primary-btn upload-submit" type="submit">Téléverser <span>↑</span></button></div>
+          </form><p id="uploadMessage" class="form-message"></p>
+        </div>
+        <div class="library-toolbar"><div><span class="eyebrow">VOS FICHIERS</span><h3>Tous les médias</h3></div><input id="searchMedia" class="search-input" type="search" placeholder="Rechercher un média…"></div>
+        <div class="filter-row"><button class="filter-btn active" data-filter="all">Tous</button><button class="filter-btn" data-filter="assigned">Utilisés sur le site</button><button class="filter-btn" data-filter="free">Non affectés</button></div>
         <div id="mediaGrid" class="media-grid"><div class="empty-state">Chargement de la bibliothèque…</div></div>
       </section>
-      <footer class="admin-footer">ROAD BUSINESS · Administration des médias <span>© 2026</span></footer>
+
+      <section class="view-panel" id="view-admins">
+        <div class="page-intro"><div><span class="eyebrow">ÉQUIPE & PERMISSIONS</span><h2>Administrateurs</h2><p>Le Super Admin contrôle les accès à la plateforme.</p></div><span class="role-chip">SUPER ADMIN CONTROL</span></div>
+        <div class="admin-create-card glass-panel"><div><span class="eyebrow">NOUVEL ACCÈS</span><h3>Ajouter un administrateur</h3><p>Saisissez uniquement son adresse e-mail. Un mot de passe temporaire sera généré automatiquement.</p></div><form id="createAdminForm"><label class="sr-only" for="newAdminEmail">Adresse e-mail</label><input id="newAdminEmail" type="email" required placeholder="adresse@exemple.com"><button class="primary-btn" type="submit">Créer l’accès <span>＋</span></button></form><p id="adminMessage" class="form-message"></p><div id="credentialReveal" class="credential-reveal" hidden><div><span class="eyebrow">MOT DE PASSE TEMPORAIRE</span><strong id="generatedPassword"></strong><small>Copiez ce mot de passe maintenant et transmettez-le à l’administrateur. Il ne sera plus affiché après fermeture.</small></div><button id="copyPassword" class="copy-btn" type="button">Copier</button></div></div>
+        <div class="library-toolbar"><div><span class="eyebrow">COMPTES ET RÔLES</span><h3>Accès enregistrés</h3></div><span class="count-chip" id="adminCount">0 compte</span></div>
+        <div id="adminsList" class="admins-list"><div class="empty-state">Chargement des administrateurs…</div></div>
+      </section>
+      <footer class="workspace-footer">ROAD BUSINESS <span>·</span> Des matériaux, des solutions, en mouvement. <small>© 2026</small></footer>
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="admin.js"></script>
 </body>
 </html>
