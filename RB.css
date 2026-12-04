@@ -1843,3 +1843,37 @@ html[data-theme="dark"] .rating-stars button:hover:not(:disabled) { color: #fbbf
 @media (max-width: 900px) {
     .theme-toggle { margin-left: auto; }
 }
+
+
+/* Header du SITE public : contraste renforcé en mode sombre */
+html[data-theme="dark"] .header .logo {
+    color: #f4f8ff !important;
+}
+html[data-theme="dark"] .header .logo-icon {
+    background: linear-gradient(135deg, #2563a6, #4b9bea) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(59,130,208,.32);
+}
+html[data-theme="dark"] .header .nav-links a:not(.nav-cta) {
+    color: #dce8f6 !important;
+}
+html[data-theme="dark"] .header .nav-links a:not(.nav-cta):hover,
+html[data-theme="dark"] .header .nav-links a:not(.nav-cta).active {
+    color: #9bcaff !important;
+    background: rgba(91,155,234,.18) !important;
+}
+html[data-theme="dark"] .header .nav-links a.nav-cta {
+    color: #ffffff !important;
+    background: #286db5 !important;
+}
+html[data-theme="dark"] .header .nav-links a.nav-cta:hover {
+    color: #ffffff !important;
+    background: #347fc9 !important;
+}
+html[data-theme="dark"] .mobile-menu a:not(.nav-cta) {
+    color: #e2ecf8 !important;
+}
+html[data-theme="dark"] .mobile-menu a:not(.nav-cta):hover {
+    color: #9bcaff !important;
+    background: rgba(91,155,234,.18) !important;
+}
