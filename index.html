@@ -463,7 +463,7 @@
                         </div>
                         <div class="contact-item-info">
                             <div class="label">Horaires d'ouverture</div>
-                            <div class="value">
+                            <div class="value" id="openingHoursDisplay">
                                 Lundi — Samedi : 7h00 — 18h00<br>
                                 Dimanche : Fermé
                             </div>
@@ -768,6 +768,47 @@
             }
         }
         loadManagedSiteMedia();
+
+        // ===== DYNAMIC OPENING HOURS (managed from /admin.html) =====
+        async function loadOpeningHours() {
+            const target = document.getElementById('openingHoursDisplay');
+            if (!target) return;
+            try {
+                const response = await fetch('/api/hours', { cache: 'no-store' });
+                if (!response.ok) throw new Error('Horaires indisponibles');
+                const payload = await response.json();
+                const hours = Array.isArray(payload.hours) ? payload.hours : [];
+                if (!hours.length) return;
+
+                const groups = [];
+                for (const item of hours) {
+                    const key = item.closed ? 'closed' : item.open + '-' + item.close;
+                    const last = groups[groups.length - 1];
+                    if (last && last.key === key) last.days.push(item.day);
+                    else groups.push({ key, closed: item.closed, open: item.open, close: item.close, days: [item.day] });
+                }
+                const formatTime = value => {
+                    const [hour, minute] = value.split(':');
+                    return String(Number(hour)) + 'h' + minute;
+                };
+                target.replaceChildren();
+                groups.forEach((group, index) => {
+                    const line = document.createElement('span');
+                    const dayLabel = group.days.length > 1
+                        ? group.days[0] + ' — ' + group.days[group.days.length - 1]
+                        : group.days[0];
+                    line.textContent = group.closed
+                        ? dayLabel + ' : Fermé'
+                        : dayLabel + ' : ' + formatTime(group.open) + ' — ' + formatTime(group.close);
+                    target.appendChild(line);
+                    if (index < groups.length - 1) target.appendChild(document.createElement('br'));
+                });
+            } catch (error) {
+                console.warn('Horaires dynamiques indisponibles : les horaires par défaut sont conservés.', error);
+            }
+        }
+        loadOpeningHours();
+
         const testimonialsList = document.getElementById('testimonialsList');
 
         const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, char => ({
