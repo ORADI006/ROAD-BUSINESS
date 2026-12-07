@@ -410,7 +410,7 @@
                         <div class="contact-item-info">
                             <div class="label">Téléphone</div>
                             <div class="value">
-                                <a href="tel:+243980437524">0980 437 524</a>
+                                <a id="publicPhone" href="tel:+243980437524">0980 437 524</a>
                             </div>
                         </div>
                     </div>
@@ -423,7 +423,7 @@
                         <div class="contact-item-info">
                             <div class="label">WhatsApp</div>
                             <div class="value">
-                                <a href="https://wa.me/243899934567" target="_blank" rel="noopener noreferrer">+243 899 934 567</a>
+                                <a id="publicWhatsapp" href="https://wa.me/243899934567" target="_blank" rel="noopener noreferrer">+243 899 934 567</a>
                             </div>
                         </div>
                     </div>
@@ -436,7 +436,7 @@
                         <div class="contact-item-info">
                             <div class="label">Email</div>
                             <div class="value">
-                                roadbusiness@gmail.com
+                                <a id="publicEmail" href="mailto:roadbusiness@gmail.com">roadbusiness@gmail.com</a>
                             </div>
                         </div>
                     </div>
@@ -449,7 +449,7 @@
                         <div class="contact-item-info">
                             <div class="label">Adresse</div>
                             <div class="value">
-                                <a href="https://maps.app.goo.gl/A5gcSoSd4CPU3En39" target="_blank" rel="noopener noreferrer">
+                                <a id="publicAddress" href="https://maps.app.goo.gl/A5gcSoSd4CPU3En39" target="_blank" rel="noopener noreferrer">
                                     Quartier Joli Site Commune annexe, 33 Chau. de Kasenga, Lubumbashi
                                 </a>
                             </div>
@@ -938,5 +938,20 @@
         loadTestimonials();
         loadRatingSummary();
     </script>
+<script>
+(async function loadPublicContactInfo(){
+  try{
+    const response=await fetch('/api/contact-info',{cache:'no-store'});
+    if(!response.ok)return;
+    const data=await response.json(),c=data.contact||{};
+    const phone=document.getElementById('publicPhone'),wa=document.getElementById('publicWhatsapp'),email=document.getElementById('publicEmail'),address=document.getElementById('publicAddress');
+    if(phone&&c.phone){phone.textContent=c.phone;phone.href='tel:'+(c.phone_link||c.phone.replace(/[^+0-9]/g,''));}
+    if(wa&&c.whatsapp){wa.textContent=c.whatsapp;wa.href='https://wa.me/'+(c.whatsapp_link||'').replace(/\D/g,'');}
+    if(email&&c.email){email.textContent=c.email;email.href='mailto:'+c.email;}
+    if(address&&c.address){address.textContent=c.address;if(c.maps_url)address.href=c.maps_url;}
+  }catch(error){console.warn('Coordonnées publiques indisponibles.',error);}
+})();
+</script>
+
 </body>
 </html>
