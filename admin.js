@@ -24,13 +24,13 @@
     $('accountInitials').textContent=admin.email.slice(0,2).toUpperCase();$('welcomeName').textContent=admin.email.split('@')[0];
     const isSuper=admin.role==='super_admin';$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;
     if(!isSuper && $('view-admins').classList.contains('active'))navigate('overview');
-    loadMedia();if(isSuper)loadAdmins();else $('overviewAdminCount').textContent='—';
+    loadMedia();loadHours();if(isSuper)loadAdmins();else $('overviewAdminCount').textContent='—';
   }
   function navigate(view){
     if(view==='admins'&&currentAdmin?.role!=='super_admin')view='overview';
     document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
     document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-    $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',admins:'Administrateurs'})[view];
+    $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture',admins:'Administrateurs'})[view];
   }
   document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   $('themeToggle')?.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
@@ -115,6 +115,50 @@
     const item=media.find(x=>x.id===id);if(!item||!confirm('Supprimer définitivement « '+item.file_name+' » ?'))return;
     try{await api('/api/media',{method:'DELETE',body:JSON.stringify({id})});notify('Média supprimé.');await loadMedia()}catch(err){notify(err.message,true)}
   }
+
+  const dayNames=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  let openingHours=[];
+  async function loadHours(){
+    try{
+      const data=await api('/api/hours');
+      openingHours=Array.isArray(data.hours)?data.hours:[];
+      renderHours();
+    }catch(err){
+      $('hoursEditor').innerHTML='<div class="empty-state error">'+escapeHtml(err.message)+'</div>';
+    }
+  }
+  function renderHours(){
+    if(!openingHours.length){$('hoursEditor').innerHTML='<div class="empty-state">Aucun horaire disponible.</div>';return}
+    $('hoursEditor').innerHTML=openingHours.map((item,index)=>`
+      <div class="hours-row" data-day-index="${index}">
+        <div class="hours-day"><b>${item.day}</b><small>${index===6?'Fin de semaine':'Jour ouvrable'}</small></div>
+        <label class="hours-closed"><input type="checkbox" class="hours-closed-toggle" ${item.closed?'checked':''}> <span>Fermé</span></label>
+        <label class="hours-time"><span>Ouverture</span><input type="time" class="hours-open" value="${item.open||'07:00'}" ${item.closed?'disabled':''}></label>
+        <label class="hours-time"><span>Fermeture</span><input type="time" class="hours-close" value="${item.close||'18:00'}" ${item.closed?'disabled':''}></label>
+      </div>`).join('');
+  }
+  $('hoursEditor').addEventListener('change',event=>{
+    if(!event.target.classList.contains('hours-closed-toggle'))return;
+    const row=event.target.closest('.hours-row');
+    row.querySelectorAll('input[type="time"]').forEach(input=>input.disabled=event.target.checked);
+  });
+  $('hoursForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=$('saveHoursBtn');button.disabled=true;message('hoursMessage','Enregistrement en cours…');
+    const hours=[...$('hoursEditor').querySelectorAll('.hours-row')].map((row,index)=>({
+      day:dayNames[index],
+      closed:row.querySelector('.hours-closed-toggle').checked,
+      open:row.querySelector('.hours-open').value,
+      close:row.querySelector('.hours-close').value
+    }));
+    try{
+      const data=await api('/api/hours',{method:'PUT',body:JSON.stringify({hours})});
+      openingHours=data.hours;renderHours();
+      message('hoursMessage','Horaires mis à jour avec succès. Le site public est actualisé.');
+      notify('Horaires d’ouverture enregistrés.');
+    }catch(err){message('hoursMessage',err.message,true);notify(err.message,true)}
+    finally{button.disabled=false}
+  });
   async function loadAdmins(){
     try{const data=await api('/api/admins');admins=data.admins||[];$('overviewAdminCount').textContent=admins.length;$('adminCount').textContent=admins.length+' compte'+(admins.length>1?'s':'');renderAdmins()}
     catch(err){$('adminsList').innerHTML='<div class="empty-state error">'+escapeHtml(err.message)+'</div>'}
