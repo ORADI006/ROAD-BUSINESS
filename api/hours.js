@@ -27,6 +27,7 @@ module.exports = async (req, res) => {
     if (req.method !== 'PUT') return json(res, 405, { error: 'Méthode non autorisée.' });
     const admin = await requireAdmin(req, res);
     if (!admin) return;
+    if (admin.role !== 'super_admin') return json(res, 403, { error: 'Seul le Super Admin peut modifier les coordonnées et horaires publics.' });
     if (!requireOrigin(req, res)) return;
 
     const body = await readBody(req);
