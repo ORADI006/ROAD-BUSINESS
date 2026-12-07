@@ -48,6 +48,7 @@
       <nav class="side-nav">
         <button class="nav-item active" data-view="overview"><i class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></i> Vue d’ensemble</button>
         <button class="nav-item" data-view="media"><i class="nav-icon" data-lucide="images" aria-hidden="true"></i> Bibliothèque média</button>
+        <button class="nav-item" data-view="hours"><i class="nav-icon" data-lucide="clock" aria-hidden="true"></i> Horaires d’ouverture</button>
         <button class="nav-item" data-view="admins" id="adminsNav"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i> Administrateurs</button>
       </nav>
       <div class="sidebar-bottom">
@@ -90,6 +91,16 @@
         <div id="mediaGrid" class="media-grid"><div class="empty-state">Chargement de la bibliothèque…</div></div>
       </section>
 
+      
+      <section class="view-panel" id="view-hours">
+        <div class="page-intro"><div><span class="eyebrow">INFORMATIONS PUBLIQUES</span><h2>Horaires d’ouverture</h2><p>Modifiez les heures de chaque jour. Les changements seront visibles sur le site public après enregistrement.</p></div><span class="role-chip">SITE PUBLIC</span></div>
+        <form id="hoursForm" class="hours-card glass-panel">
+          <div class="section-head"><div><span class="eyebrow">PLANNING HEBDOMADAIRE</span><h3>Disponibilités de ROAD BUSINESS</h3><p>Vous pouvez fermer un jour ou définir une plage horaire différente.</p></div><span class="upload-mark"><i data-lucide="calendar-clock"></i></span></div>
+          <div id="hoursEditor" class="hours-editor"><div class="empty-state">Chargement des horaires…</div></div>
+          <div class="hours-footer"><span class="hours-note">Les heures sont affichées selon l’heure locale de Lubumbashi.</span><button class="primary-btn" id="saveHoursBtn" type="submit">Enregistrer les horaires <i data-lucide="save" aria-hidden="true"></i></button></div>
+          <p id="hoursMessage" class="form-message" role="status"></p>
+        </form>
+      </section>
       <section class="view-panel" id="view-admins">
         <div class="page-intro"><div><span class="eyebrow">ÉQUIPE & PERMISSIONS</span><h2>Administrateurs</h2><p>Le Super Admin contrôle les accès à la plateforme.</p></div><span class="role-chip">SUPER ADMIN CONTROL</span></div>
         <div class="admin-create-card glass-panel"><div><span class="eyebrow">NOUVEL ACCÈS</span><h3>Ajouter un administrateur</h3><p>Saisissez uniquement son adresse e-mail. Un mot de passe temporaire sera généré automatiquement.</p></div><form id="createAdminForm"><label class="sr-only" for="newAdminEmail">Adresse e-mail</label><input id="newAdminEmail" type="email" required placeholder="adresse@exemple.com"><button class="primary-btn" type="submit">Créer l’accès <i data-lucide="user-plus" aria-hidden="true"></i></button></form><p id="adminMessage" class="form-message"></p><div id="credentialReveal" class="credential-reveal" hidden><div><span class="eyebrow">MOT DE PASSE TEMPORAIRE</span><strong id="generatedPassword"></strong><small>Copiez ce mot de passe maintenant et transmettez-le à l’administrateur. Il ne sera plus affiché après fermeture.</small></div><button id="copyPassword" class="copy-btn" type="button"><i data-lucide="copy"></i> Copier</button></div></div>
