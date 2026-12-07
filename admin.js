@@ -7,6 +7,7 @@
   const SUPABASE_KEY = 'sb_publishable_Y4j8-gqM25IVAg5dYTUOgQ_sgsPrpuc';
   const slots = [['hero','Accueil — image principale'],['about','À propos — présentation'],['material_sand','Matériaux — Sable'],['material_gravel','Matériaux — Gravier'],['material_stone','Matériaux — Moellon'],['vehicle_1','Véhicules — Photo 1'],['vehicle_2','Véhicules — Photo 2'],['vehicle_3','Véhicules — Photo 3']];
   let currentAdmin=null, media=[], admins=[], filter='all', toastTimer=null;
+  const permissionOptions=[['media.manage','Gérer la bibliothèque média']];
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const slotName = slot => slots.find(item=>item[0]===slot)?.[1] || 'Bibliothèque';
   async function api(url,options={}) {
@@ -22,12 +23,13 @@
     currentAdmin=admin;$('authView').hidden=true;$('appView').hidden=false;
     $('accountEmail').textContent=admin.email;$('accountRole').textContent=admin.role==='super_admin'?'SUPER ADMIN':'ADMINISTRATEUR';
     $('accountInitials').textContent=admin.email.slice(0,2).toUpperCase();$('welcomeName').textContent=admin.email.split('@')[0];
-    const isSuper=admin.role==='super_admin';$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;$('contactInfoNav').hidden=!isSuper;$('hoursNav').hidden=!isSuper;
+    const isSuper=admin.role==='super_admin';const canMedia=isSuper||(admin.permissions||[]).includes('media.manage');$('mediaNav').hidden=!canMedia;$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;$('contactInfoNav').hidden=!isSuper;$('hoursNav').hidden=!isSuper;
     if(!isSuper && $('view-admins').classList.contains('active'))navigate('overview');
-    loadMedia();if(isSuper){loadHours();loadContactInfo();loadAdmins();}else $('overviewAdminCount').textContent='—';
+    if(canMedia)loadMedia();else $('mediaGrid').innerHTML='<div class="empty-state">Aucune autorisation accordée. Contactez le Super Admin.</div>';if(isSuper){loadHours();loadContactInfo();loadAdmins();}else $('overviewAdminCount').textContent='—';
   }
   function navigate(view){
     if(['admins','hours','contact-info'].includes(view)&&currentAdmin?.role!=='super_admin')view='overview';
+    if(view==='media'&&currentAdmin?.role!=='super_admin'&&!(currentAdmin?.permissions||[]).includes('media.manage'))view='overview';
     document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
     document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
     $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture','contact-info':'Coordonnées publiques',admins:'Administrateurs'})[view];
@@ -190,9 +192,20 @@
     catch(err){$('adminsList').innerHTML='<div class="empty-state error">'+escapeHtml(err.message)+'</div>'}
   }
   function renderAdmins(){
-    $('adminsList').innerHTML=admins.map(admin=>'<article class="admin-row"><div class="admin-identity"><span class="admin-avatar">'+escapeHtml(admin.email.slice(0,2).toUpperCase())+'</span><span><b>'+escapeHtml(admin.email)+'</b><small>Ajouté le '+new Date(admin.created_at).toLocaleDateString('fr-FR')+'</small></span></div><div class="admin-row-actions"><span class="admin-role '+(admin.role==='super_admin'?'super':'')+'">'+(admin.role==='super_admin'?'SUPER ADMIN':'ADMIN')+'</span>'+(admin.role==='super_admin'?'':'<button class="remove-admin" data-remove="'+admin.id+'">Retirer</button>')+'</div></article>').join('')||'<div class="empty-state">Aucun compte administrateur.</div>';
+    $('adminsList').innerHTML=admins.map(admin=>{
+      const isSuper=admin.role==='super_admin';
+      const permissionEditor=isSuper?'':('<div class="permission-editor"><b>Autorisations accordées</b>'+permissionOptions.map(([key,label])=>'<label><input type="checkbox" data-permission-admin="'+admin.id+'" value="'+key+'" '+((admin.permissions||[]).includes(key)?'checked':'')+'> '+escapeHtml(label)+'</label>') .join('')+'<small>Sans case cochée, cet administrateur ne peut gérer aucun module.</small></div>');
+      return '<article class="admin-row admin-row-permissions"><div class="admin-identity"><span class="admin-avatar">'+escapeHtml(admin.email.slice(0,2).toUpperCase())+'</span><span><b>'+escapeHtml(admin.email)+'</b><small>Ajouté le '+new Date(admin.created_at).toLocaleDateString('fr-FR')+'</small></span></div><div class="admin-row-actions"><span class="admin-role '+(isSuper?'super':'')+'">'+(isSuper?'SUPER ADMIN':'ADMINISTRATEUR')+'</span>'+(isSuper?'':'<button class="remove-admin" data-remove="'+admin.id+'">Retirer</button>')+'</div>'+permissionEditor+'</article>';
+    }).join('')||'<div class="empty-state">Aucun compte administrateur.</div>';
     refreshIcons();
     document.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>removeAdmin(button.dataset.remove)));
+    document.querySelectorAll('[data-permission-admin]').forEach(input=>input.addEventListener('change',async()=>{
+      const id=input.dataset.permissionAdmin,selected=[...document.querySelectorAll('[data-permission-admin="'+id+'"]:checked')].map(el=>el.value);
+      input.disabled=true;
+      try{await api('/api/admins',{method:'PATCH',body:JSON.stringify({id,permissions:selected})});const target=admins.find(a=>a.id===id);if(target)target.permissions=selected;notify('Autorisations mises à jour.')}
+      catch(err){input.checked=!input.checked;notify(err.message,true)}
+      finally{input.disabled=false}
+    }));
   }
   $('createAdminForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;message('adminMessage','Création du compte…');$('credentialReveal').hidden=true;
