@@ -139,3 +139,11 @@ html[data-theme="dark"] .hours-time input{background:#102033;border-color:#30465
 .contact-settings-grid input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
 .contact-address-field{grid-column:1/-1}
 @media(max-width:680px){.contact-settings-grid{grid-template-columns:1fr}.contact-address-field{grid-column:auto}}
+
+.admin-row-permissions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}
+.permission-editor{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.permission-editor>b{width:100%;font-size:13px}
+.permission-editor label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text)}
+.permission-editor input{accent-color:var(--accent)}
+.permission-editor small{width:100%;color:var(--muted);font-size:12px}
+@media(max-width:600px){.admin-row-permissions{grid-template-columns:1fr}.admin-row-actions{justify-content:space-between}}
