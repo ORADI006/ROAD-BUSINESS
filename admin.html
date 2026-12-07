@@ -48,7 +48,8 @@
       <nav class="side-nav">
         <button class="nav-item active" data-view="overview"><i class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></i> Vue d’ensemble</button>
         <button class="nav-item" data-view="media"><i class="nav-icon" data-lucide="images" aria-hidden="true"></i> Bibliothèque média</button>
-        <button class="nav-item" data-view="hours"><i class="nav-icon" data-lucide="clock" aria-hidden="true"></i> Horaires d’ouverture</button>
+        <button class="nav-item" data-view="contact-info" id="contactInfoNav"><i class="nav-icon" data-lucide="contact" aria-hidden="true"></i> Coordonnées publiques</button>
+        <button class="nav-item" data-view="hours" id="hoursNav"><i class="nav-icon" data-lucide="clock" aria-hidden="true"></i> Horaires d’ouverture</button>
         <button class="nav-item" data-view="admins" id="adminsNav"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i> Administrateurs</button>
       </nav>
       <div class="sidebar-bottom">
@@ -92,6 +93,23 @@
       </section>
 
       
+      <section class="view-panel" id="view-contact-info">
+        <div class="page-intro"><div><span class="eyebrow">INFORMATIONS OFFICIELLES</span><h2>Coordonnées publiques</h2><p>Ces informations sont visibles dans la rubrique Contact du site. Leur modification est réservée au Super Admin.</p></div><span class="role-chip">SUPER ADMIN UNIQUEMENT</span></div>
+        <form id="contactInfoForm" class="hours-card glass-panel">
+          <div class="section-head"><div><span class="eyebrow">CONTACT ROAD BUSINESS</span><h3>Téléphone, WhatsApp et adresse</h3><p>Les changements seront publiés automatiquement sur le site.</p></div><span class="upload-mark"><i data-lucide="contact"></i></span></div>
+          <div class="contact-settings-grid">
+            <label>Téléphone affiché<input id="contactPhone" maxlength="40" required></label>
+            <label>Lien téléphone (format international)<input id="contactPhoneLink" maxlength="40" required placeholder="+243..."></label>
+            <label>WhatsApp affiché<input id="contactWhatsapp" maxlength="40" required></label>
+            <label>Numéro WhatsApp (sans + ni espaces)<input id="contactWhatsappLink" maxlength="20" required placeholder="243..."></label>
+            <label>Email public<input id="contactEmail" type="email" maxlength="120" required></label>
+            <label class="contact-address-field">Adresse complète<input id="contactAddress" maxlength="240" required></label>
+            <label class="contact-address-field">Lien Google Maps<input id="contactMapsUrl" type="url" maxlength="500" required></label>
+          </div>
+          <div class="hours-footer"><span class="hours-note">Accès réservé au compte Super Admin.</span><button class="primary-btn" id="saveContactInfoBtn" type="submit">Enregistrer les coordonnées <i data-lucide="save" aria-hidden="true"></i></button></div>
+          <p id="contactInfoMessage" class="form-message" role="status"></p>
+        </form>
+      </section>
       <section class="view-panel" id="view-hours">
         <div class="page-intro"><div><span class="eyebrow">INFORMATIONS PUBLIQUES</span><h2>Horaires d’ouverture</h2><p>Modifiez les heures de chaque jour. Les changements seront visibles sur le site public après enregistrement.</p></div><span class="role-chip">SITE PUBLIC</span></div>
         <form id="hoursForm" class="hours-card glass-panel">
