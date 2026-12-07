@@ -22,15 +22,15 @@
     currentAdmin=admin;$('authView').hidden=true;$('appView').hidden=false;
     $('accountEmail').textContent=admin.email;$('accountRole').textContent=admin.role==='super_admin'?'SUPER ADMIN':'ADMINISTRATEUR';
     $('accountInitials').textContent=admin.email.slice(0,2).toUpperCase();$('welcomeName').textContent=admin.email.split('@')[0];
-    const isSuper=admin.role==='super_admin';$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;
+    const isSuper=admin.role==='super_admin';$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;$('contactInfoNav').hidden=!isSuper;$('hoursNav').hidden=!isSuper;
     if(!isSuper && $('view-admins').classList.contains('active'))navigate('overview');
-    loadMedia();loadHours();if(isSuper)loadAdmins();else $('overviewAdminCount').textContent='—';
+    loadMedia();if(isSuper){loadHours();loadContactInfo();loadAdmins();}else $('overviewAdminCount').textContent='—';
   }
   function navigate(view){
-    if(view==='admins'&&currentAdmin?.role!=='super_admin')view='overview';
+    if(['admins','hours','contact-info'].includes(view)&&currentAdmin?.role!=='super_admin')view='overview';
     document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
     document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-    $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture',admins:'Administrateurs'})[view];
+    $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture','contact-info':'Coordonnées publiques',admins:'Administrateurs'})[view];
   }
   document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   $('themeToggle')?.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
@@ -115,6 +115,32 @@
     const item=media.find(x=>x.id===id);if(!item||!confirm('Supprimer définitivement « '+item.file_name+' » ?'))return;
     try{await api('/api/media',{method:'DELETE',body:JSON.stringify({id})});notify('Média supprimé.');await loadMedia()}catch(err){notify(err.message,true)}
   }
+
+
+  let contactInfo={};
+  async function loadContactInfo(){
+    try{
+      const data=await api('/api/contact-info');contactInfo=data.contact||{};
+      $('contactPhone').value=contactInfo.phone||'';
+      $('contactPhoneLink').value=contactInfo.phone_link||'';
+      $('contactWhatsapp').value=contactInfo.whatsapp||'';
+      $('contactWhatsappLink').value=contactInfo.whatsapp_link||'';
+      $('contactEmail').value=contactInfo.email||'';
+      $('contactAddress').value=contactInfo.address||'';
+      $('contactMapsUrl').value=contactInfo.maps_url||'';
+    }catch(err){message('contactInfoMessage',err.message,true)}
+  }
+  $('contactInfoForm').addEventListener('submit',async event=>{
+    event.preventDefault();const button=$('saveContactInfoBtn');button.disabled=true;message('contactInfoMessage','Enregistrement en cours…');
+    const contact={
+      phone:$('contactPhone').value.trim(),phone_link:$('contactPhoneLink').value.trim(),
+      whatsapp:$('contactWhatsapp').value.trim(),whatsapp_link:$('contactWhatsappLink').value.trim(),
+      email:$('contactEmail').value.trim(),address:$('contactAddress').value.trim(),maps_url:$('contactMapsUrl').value.trim()
+    };
+    try{const data=await api('/api/contact-info',{method:'PUT',body:JSON.stringify({contact})});contactInfo=data.contact;message('contactInfoMessage','Coordonnées mises à jour. Le site public est actualisé.');notify('Coordonnées publiques enregistrées.')}
+    catch(err){message('contactInfoMessage',err.message,true);notify(err.message,true)}
+    finally{button.disabled=false}
+  });
 
   const dayNames=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
   let openingHours=[];
