@@ -1,4 +1,4 @@
-const { json, readBody, db, requireAdmin, requireOrigin, crypto } = require('../lib/server-auth');
+const { json, readBody, db, requireAdmin, requirePermission, requireOrigin, crypto } = require('../lib/server-auth');
 const BUCKET = 'road-business-media';
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -46,6 +46,7 @@ async function ensureDefaultSiteMedia() {
 module.exports = async (req, res) => {
   try {
     const admin = await requireAdmin(req, res); if (!admin) return;
+    if (!(await requirePermission(req, res, admin, 'media.manage'))) return;
     if (req.method === 'GET') {
       await ensureDefaultSiteMedia();
       const rows = await db('site_media?select=*&order=created_at.desc');
