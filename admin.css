@@ -133,3 +133,9 @@ html[data-theme="dark"] .hours-card>.section-head p{color:#91a9c0}
 html[data-theme="dark"] .hours-row{background:#142438;border-color:#2a4057}
 html[data-theme="dark"] .hours-day small,html[data-theme="dark"] .hours-time,html[data-theme="dark"] .hours-closed,html[data-theme="dark"] .hours-note{color:#9aadc1}
 html[data-theme="dark"] .hours-time input{background:#102033;border-color:#30465e;color:#e7eef7}
+
+.contact-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0}
+.contact-settings-grid label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+.contact-settings-grid input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+.contact-address-field{grid-column:1/-1}
+@media(max-width:680px){.contact-settings-grid{grid-template-columns:1fr}.contact-address-field{grid-column:auto}}
