@@ -26,6 +26,24 @@ module.exports = async (req, res) => {
     const actor = await requireAdmin(req, res);
     if (!actor) return;
     if (req.method === 'GET') {
+      const fileId = String(req.query?.file || '');
+      if (fileId) {
+        const rows = await db('rb_admin_messages?select=id,sender_id,recipient_id,attachment_path&id=eq.' + encodeURIComponent(fileId) + '&limit=1');
+        const item = rows && rows[0];
+        if (!item || !item.attachment_path) return json(res, 404, { error: 'Pièce jointe introuvable.' });
+        if (item.sender_id !== actor.id && item.recipient_id !== actor.id) return json(res, 403, { error: 'Accès à cette pièce jointe refusé.' });
+        const encodedPath = item.attachment_path.split('/').map(encodeURIComponent).join('/');
+        const signedResponse = await fetch(SUPABASE_URL + '/storage/v1/object/sign/' + BUCKET + '/' + encodedPath, {
+          method: 'POST', headers: storageHeaders(), body: JSON.stringify({ expiresIn: 900 })
+        });
+        const signedData = await signedResponse.json().catch(() => ({}));
+        if (!signedResponse.ok) return json(res, 502, { error: signedData.message || 'Ouverture de la pièce jointe impossible.' });
+        const signed = signedData.signedURL || signedData.signedUrl || signedData.url;
+        if (!signed) return json(res, 502, { error: 'Lien sécurisé indisponible.' });
+        const destination = signed.startsWith('http') ? signed : SUPABASE_URL + '/storage/v1' + (signed.startsWith('/') ? signed : '/' + signed);
+        res.statusCode = 302; res.setHeader('Cache-Control', 'no-store'); res.setHeader('Location', destination);
+        return res.end();
+      }
       const contacts = await db('rb_admins?select=id,email,role&is_active=eq.true&order=email.asc');
       const others = (contacts || []).filter(item => item.id !== actor.id);
       const withId = String(req.query?.with || '');
