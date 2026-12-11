@@ -57,6 +57,7 @@
         <button class="nav-item" data-view="media" id="mediaNav"><i class="nav-icon" data-lucide="images" aria-hidden="true"></i> Bibliothèque média</button>
         <button class="nav-item" data-view="contact-info" id="contactInfoNav"><i class="nav-icon" data-lucide="contact" aria-hidden="true"></i> Coordonnées publiques</button>
         <button class="nav-item" data-view="hours" id="hoursNav"><i class="nav-icon" data-lucide="clock" aria-hidden="true"></i> Horaires d’ouverture</button>
+        <button class="nav-item" data-view="messages" id="messagesNav"><i class="nav-icon" data-lucide="messages-square" aria-hidden="true"></i> Messagerie <span id="messageUnreadBadge" class="nav-count" hidden>0</span></button>
         <button class="nav-item" data-view="admins" id="adminsNav"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i> Administrateurs</button>
       </nav>
       <div class="sidebar-bottom">
@@ -125,6 +126,18 @@
           <div class="hours-footer"><span class="hours-note">Les heures sont affichées selon l’heure locale de Lubumbashi.</span><button class="primary-btn" id="saveHoursBtn" type="submit">Enregistrer les horaires <i data-lucide="save" aria-hidden="true"></i></button></div>
           <p id="hoursMessage" class="form-message" role="status"></p>
         </form>
+      </section>
+      <section class="view-panel" id="view-messages">
+        <div class="page-intro"><div><span class="eyebrow">COMMUNICATION INTERNE</span><h2>Messagerie de l’équipe</h2><p>Échangez directement avec les autres administrateurs Road Business.</p></div><span class="role-chip">MESSAGES PRIVÉS</span></div>
+        <div class="messages-toolbar glass-panel"><div><span class="eyebrow">NOTIFICATIONS SUR TÉLÉPHONE</span><h3>Recevoir les alertes</h3><p>Autorisez les notifications pour être averti même lorsque l’application est fermée.</p></div><button id="enablePushBtn" class="primary-btn" type="button"><i data-lucide="bell-ring"></i> Activer les notifications</button></div>
+        <div class="messenger-layout">
+          <aside class="contacts-panel glass-panel"><div class="section-head"><div><span class="eyebrow">ÉQUIPE</span><h3>Administrateurs</h3></div></div><div id="messageContacts" class="message-contacts"><div class="empty-state">Chargement…</div></div></aside>
+          <section class="conversation-panel glass-panel"><header class="conversation-header"><span class="conversation-avatar" id="conversationAvatar">RB</span><div><b id="conversationName">Sélectionnez un administrateur</b><small id="conversationStatus">Messagerie interne sécurisée</small></div></header>
+            <div id="conversationMessages" class="conversation-messages"><div class="empty-state">Choisissez un administrateur pour commencer une conversation.</div></div>
+            <form id="messageForm" class="message-compose"><textarea id="messageBody" maxlength="4000" rows="2" placeholder="Écrire un message…" required disabled></textarea><button id="sendMessageBtn" class="primary-btn" type="submit" disabled><i data-lucide="send"></i> Envoyer</button></form>
+          </section>
+        </div>
+        <p id="messagesHint" class="form-message" role="status"></p>
       </section>
       <section class="view-panel" id="view-admins">
         <div class="page-intro"><div><span class="eyebrow">ÉQUIPE & PERMISSIONS</span><h2>Administrateurs</h2><p>Le Super Admin contrôle les accès à la plateforme.</p></div><span class="role-chip">SUPER ADMIN CONTROL</span></div>
