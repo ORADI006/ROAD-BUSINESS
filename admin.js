@@ -310,9 +310,9 @@
       const stamp=new Date(item.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
       let attachment='';
       if(item.message_type==='voice'&&item.attachment_path){
-        attachment='<div class="chat-attachment chat-voice"><audio controls preload="none" src="/api/message-file?id='+encodeURIComponent(item.id)+'"></audio><small>Message vocal · '+escapeHtml(item.attachment_name||'Audio')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></div>';
+        attachment='<div class="chat-attachment chat-voice"><audio controls preload="none" src="/api/messages?file='+encodeURIComponent(item.id)+'"></audio><small>Message vocal · '+escapeHtml(item.attachment_name||'Audio')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></div>';
       }else if(item.message_type==='file'&&item.attachment_path){
-        attachment='<a class="chat-attachment chat-file" href="/api/message-file?id='+encodeURIComponent(item.id)+'" target="_blank" rel="noopener"><i data-lucide="file-down"></i><span><b>'+escapeHtml(item.attachment_name||'Pièce jointe')+'</b><small>'+escapeHtml(item.attachment_mime||'Fichier')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></span></a>';
+        attachment='<a class="chat-attachment chat-file" href="/api/messages?file='+encodeURIComponent(item.id)+'" target="_blank" rel="noopener"><i data-lucide="file-down"></i><span><b>'+escapeHtml(item.attachment_name||'Pièce jointe')+'</b><small>'+escapeHtml(item.attachment_mime||'Fichier')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></span></a>';
       }
       const textBody=item.body?'<p>'+escapeHtml(item.body).replace(/\n/g,'<br>')+'</p>':'';
       return '<article class="chat-bubble '+(mine?'mine':'theirs')+'">'+textBody+attachment+'<div class="chat-message-meta"><small>'+(mine?'Vous':'')+' · '+stamp+(mine&&item.read_at?' · Lu':'')+'</small>'+(mine?'<button type="button" class="delete-chat-message" data-delete-message="'+escapeHtml(item.id)+'" title="Supprimer mon message" aria-label="Supprimer mon message"><i data-lucide="trash-2"></i></button>':'')+'</div></article>';
