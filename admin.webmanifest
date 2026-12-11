@@ -1,0 +1,21 @@
+{
+  "id": "/admin.html",
+  "name": "Road Business Admin",
+  "short_name": "RB Admin",
+  "description": "Application mobile sécurisée d'administration de Road Business.",
+  "lang": "fr",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f8fc",
+  "theme_color": "#102b4e",
+  "icons": [
+    {
+      "src": "/icons/road-business-admin.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
