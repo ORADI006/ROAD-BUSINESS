@@ -21,7 +21,7 @@
   function showAuth(){ $('authView').hidden=false;$('appView').hidden=true; }
   function showApp(admin){
     if(currentAdmin?.id!==admin.id)activeMessageContact=null;
-    currentAdmin=admin;$('authView').hidden=true;$('appView').hidden=false;
+    currentAdmin=admin;applyChatPreferences();$('authView').hidden=true;$('appView').hidden=false;
     $('accountEmail').textContent=admin.email;$('accountRole').textContent=admin.role==='super_admin'?'SUPER ADMIN':'ADMINISTRATEUR';
     $('accountInitials').textContent=admin.email.slice(0,2).toUpperCase();$('welcomeName').textContent=admin.email.split('@')[0];
     const isSuper=admin.role==='super_admin';const canMedia=isSuper||(admin.permissions||[]).includes('media.manage');$('mediaNav').hidden=!canMedia;$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;$('messagesNav').hidden=false;$('contactInfoNav').hidden=!isSuper;$('hoursNav').hidden=!isSuper;
@@ -222,12 +222,12 @@
   // Messagerie interne et notifications push de l'équipe.
   let messageContacts=[], unreadMessages={}, knownMessageIds=new Set(), messageHistoryInitialized=false, messageSoundEnabled=true, chatAccentColor='#168b68', messageAudioContext=null;
   function applyChatPreferences(){
-    try{messageSoundEnabled=localStorage.getItem('rb-message-sound')!=='off';chatAccentColor=localStorage.getItem('rb-chat-accent')||'#168b68';}catch{}
+    try{messageSoundEnabled=localStorage.getItem('rb-message-sound')!=='off';chatAccentColor=localStorage.getItem('rb-chat-accent:'+((currentAdmin&&currentAdmin.id)||'guest'))||'#168b68';}catch{}
     const sound=$('messageSoundToggle'), color=$('chatColorPicker');
     if(sound)sound.checked=messageSoundEnabled;
     if(color)color.value=chatAccentColor;
-    document.documentElement.style.setProperty('--chat-accent',chatAccentColor);
-    document.documentElement.style.setProperty('--chat-accent-soft',chatAccentColor+'20');
+    $('view-messages').style.setProperty('--chat-accent',chatAccentColor);
+    $('view-messages').style.setProperty('--chat-accent-soft',chatAccentColor+'20');
   }
   function unlockMessageAudio(){
     try{
@@ -260,7 +260,7 @@
     chatAccentColor=event.target.value;
     document.documentElement.style.setProperty('--chat-accent',chatAccentColor);
     document.documentElement.style.setProperty('--chat-accent-soft',chatAccentColor+'20');
-    try{localStorage.setItem('rb-chat-accent',chatAccentColor)}catch{}
+    try{localStorage.setItem('rb-chat-accent:'+((currentAdmin&&currentAdmin.id)||'guest'),chatAccentColor)}catch{}
   });
   applyChatPreferences();
   async function initMessaging(){
