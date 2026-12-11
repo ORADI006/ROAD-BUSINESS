@@ -20,6 +20,7 @@
   function message(id,text,error=false){$(id).textContent=text;$(id).className='form-message'+(error?' error':'')}
   function showAuth(){ $('authView').hidden=false;$('appView').hidden=true; }
   function showApp(admin){
+    if(currentAdmin?.id!==admin.id)activeMessageContact=null;
     currentAdmin=admin;$('authView').hidden=true;$('appView').hidden=false;
     $('accountEmail').textContent=admin.email;$('accountRole').textContent=admin.role==='super_admin'?'SUPER ADMIN':'ADMINISTRATEUR';
     $('accountInitials').textContent=admin.email.slice(0,2).toUpperCase();$('welcomeName').textContent=admin.email.split('@')[0];
@@ -34,6 +35,7 @@
     document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
     document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
     $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture','contact-info':'Coordonnées publiques',admins:'Administrateurs',messages:'Messagerie'})[view];
+    if(view==='messages')refreshMessages(true);
   }
   document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   $('themeToggle')?.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
@@ -222,7 +224,7 @@
   async function initMessaging(){
     if(messageRefreshTimer)clearInterval(messageRefreshTimer);
     await refreshMessages();
-    messageRefreshTimer=setInterval(()=>{if(currentAdmin && !$('view-messages').hidden)refreshMessages(true);},18000);
+    messageRefreshTimer=setInterval(()=>{if(currentAdmin && $('view-messages').classList.contains('active'))refreshMessages(true);},18000);
     if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) $('enablePushBtn').textContent='Notifications non prises en charge';
   }
   async function refreshMessages(silent=false){
