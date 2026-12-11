@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#102b4e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Road Business Admin">
+  <link rel="manifest" href="/admin.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/road-business-admin.svg">
+  <link rel="apple-touch-icon" href="/icons/road-business-admin.svg">
   <title>Administration — ROAD BUSINESS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +33,7 @@
         <label>Mot de passe<input id="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"></label>
         <button class="primary-btn" type="submit">Se connecter <span>↗</span></button>
         <p id="loginMessage" class="form-message" role="status"></p>
+        <button class="install-app-btn" type="button" data-install-app hidden><i data-lucide="smartphone"></i> Installer Road Business Admin</button>
         <a class="back-link" href="/">← Retour au site public</a>
       </form>
       <form id="bootstrapForm" class="auth-card glass-panel" hidden>
@@ -61,7 +68,7 @@
     <main class="workspace">
       <header class="workspace-top">
         <div><span class="eyebrow">ROAD BUSINESS / ADMINISTRATION</span><h1 id="pageTitle">Vue d’ensemble</h1></div>
-        <div class="top-actions"><span class="live-indicator"><i></i> Espace sécurisé</span><a class="site-button" href="/">Voir le site <i data-lucide="external-link" aria-hidden="true"></i></a><button id="themeToggle" class="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Changer le thème"><i data-lucide="moon"></i></button></div>
+        <div class="top-actions"><button class="install-app-btn compact" type="button" data-install-app hidden><i data-lucide="smartphone"></i> Installer l’application</button><span class="live-indicator"><i></i> Espace sécurisé</span><a class="site-button" href="/">Voir le site <i data-lucide="external-link" aria-hidden="true"></i></a><button id="themeToggle" class="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Changer le thème"><i data-lucide="moon"></i></button></div>
       </header>
 
       <section class="view-panel active" id="view-overview">
