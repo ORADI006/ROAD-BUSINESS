@@ -214,6 +214,40 @@
   });
   $('copyPassword').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('generatedPassword').textContent);notify('Mot de passe copié.')}catch{notify('Copie impossible sur cet appareil.',true)}});
   async function removeAdmin(id){const admin=admins.find(x=>x.id===id);if(!admin||!confirm('Retirer l’accès de '+admin.email+' ?'))return;try{await api('/api/admins',{method:'DELETE',body:JSON.stringify({id})});notify('Accès administrateur retiré.');await loadAdmins()}catch(err){notify(err.message,true)}}
+
+  // Application mobile installable (PWA) — l'authentification reste obligatoire.
+  let deferredInstallPrompt=null;
+  const installButtons=[...document.querySelectorAll('[data-install-app]')];
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  function refreshInstallButtons(){
+    const available=!!deferredInstallPrompt&&!isStandalone();
+    installButtons.forEach(button=>{button.hidden=!available;});
+  }
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();
+    deferredInstallPrompt=event;
+    refreshInstallButtons();
+    refreshIcons();
+  });
+  window.addEventListener('appinstalled',()=>{
+    deferredInstallPrompt=null;
+    refreshInstallButtons();
+    notify('Road Business Admin a été installé sur cet appareil.');
+  });
+  installButtons.forEach(button=>button.addEventListener('click',async()=>{
+    if(!deferredInstallPrompt){
+      notify('Sur iPhone : ouvrez le menu Partager de Safari puis choisissez « Sur l’écran d’accueil ». Sur Android : ouvrez le menu du navigateur puis « Installer l’application ».');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt=null;
+    refreshInstallButtons();
+  }));
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('/admin-sw.js',{scope:'/'}).catch(()=>{}));
+  }
+
   applyTheme(document.documentElement.dataset.theme||'light');
   refreshIcons();
   checkSession();
