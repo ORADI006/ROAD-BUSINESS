@@ -6,7 +6,7 @@
   const SUPABASE_URL = 'https://wlilhuabdhbeqzfsnzsx.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Y4j8-gqM25IVAg5dYTUOgQ_sgsPrpuc';
   const slots = [['hero','Accueil — image principale'],['about','À propos — présentation'],['material_sand','Matériaux — Sable'],['material_gravel','Matériaux — Gravier'],['material_stone','Matériaux — Moellon'],['vehicle_1','Véhicules — Photo 1'],['vehicle_2','Véhicules — Photo 2'],['vehicle_3','Véhicules — Photo 3']];
-  let currentAdmin=null, media=[], admins=[], filter='all', toastTimer=null;
+  let currentAdmin=null, media=[], admins=[], filter='all', toastTimer=null, activeMessageContact=null, messageRefreshTimer=null;
   const permissionOptions=[['media.manage','Gérer la bibliothèque média']];
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const slotName = slot => slots.find(item=>item[0]===slot)?.[1] || 'Bibliothèque';
@@ -23,16 +23,17 @@
     currentAdmin=admin;$('authView').hidden=true;$('appView').hidden=false;
     $('accountEmail').textContent=admin.email;$('accountRole').textContent=admin.role==='super_admin'?'SUPER ADMIN':'ADMINISTRATEUR';
     $('accountInitials').textContent=admin.email.slice(0,2).toUpperCase();$('welcomeName').textContent=admin.email.split('@')[0];
-    const isSuper=admin.role==='super_admin';const canMedia=isSuper||(admin.permissions||[]).includes('media.manage');$('mediaNav').hidden=!canMedia;$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;$('contactInfoNav').hidden=!isSuper;$('hoursNav').hidden=!isSuper;
+    const isSuper=admin.role==='super_admin';const canMedia=isSuper||(admin.permissions||[]).includes('media.manage');$('mediaNav').hidden=!canMedia;$('adminsNav').hidden=!isSuper;$('adminQuickCard').hidden=!isSuper;$('messagesNav').hidden=false;$('contactInfoNav').hidden=!isSuper;$('hoursNav').hidden=!isSuper;
     if(!isSuper && $('view-admins').classList.contains('active'))navigate('overview');
     if(canMedia)loadMedia();else $('mediaGrid').innerHTML='<div class="empty-state">Aucune autorisation accordée. Contactez le Super Admin.</div>';if(isSuper){loadHours();loadContactInfo();loadAdmins();}else $('overviewAdminCount').textContent='—';
+    initMessaging();
   }
   function navigate(view){
     if(['admins','hours','contact-info'].includes(view)&&currentAdmin?.role!=='super_admin')view='overview';
     if(view==='media'&&currentAdmin?.role!=='super_admin'&&!(currentAdmin?.permissions||[]).includes('media.manage'))view='overview';
     document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
     document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-    $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture','contact-info':'Coordonnées publiques',admins:'Administrateurs'})[view];
+    $('pageTitle').textContent=({overview:'Vue d’ensemble',media:'Bibliothèque média',hours:'Horaires d’ouverture','contact-info':'Coordonnées publiques',admins:'Administrateurs',messages:'Messagerie'})[view];
   }
   document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   $('themeToggle')?.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
@@ -215,6 +216,85 @@
   $('copyPassword').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('generatedPassword').textContent);notify('Mot de passe copié.')}catch{notify('Copie impossible sur cet appareil.',true)}});
   async function removeAdmin(id){const admin=admins.find(x=>x.id===id);if(!admin||!confirm('Retirer l’accès de '+admin.email+' ?'))return;try{await api('/api/admins',{method:'DELETE',body:JSON.stringify({id})});notify('Accès administrateur retiré.');await loadAdmins()}catch(err){notify(err.message,true)}}
 
+
+  // Messagerie interne et notifications push de l'équipe.
+  let messageContacts=[], unreadMessages={};
+  async function initMessaging(){
+    if(messageRefreshTimer)clearInterval(messageRefreshTimer);
+    await refreshMessages();
+    messageRefreshTimer=setInterval(()=>{if(currentAdmin && !$('view-messages').hidden)refreshMessages(true);},18000);
+    if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) $('enablePushBtn').textContent='Notifications non prises en charge';
+  }
+  async function refreshMessages(silent=false){
+    if(!currentAdmin)return;
+    try{
+      const query=activeMessageContact?'?with='+encodeURIComponent(activeMessageContact):'';
+      const data=await api('/api/messages'+query);
+      messageContacts=data.contacts||[];unreadMessages=data.unread||{};
+      if(!activeMessageContact && messageContacts.length) activeMessageContact=messageContacts[0].id;
+      if(activeMessageContact && !data.messages && messageContacts.some(c=>c.id===activeMessageContact)){
+        const selected=await api('/api/messages?with='+encodeURIComponent(activeMessageContact));
+        renderMessageView(selected);
+      }else renderMessageView(data);
+      const total=Object.values(unreadMessages).reduce((sum,n)=>sum+n,0);
+      $('messageUnreadBadge').textContent=total>99?'99+':String(total);
+      $('messageUnreadBadge').hidden=!total;
+    }catch(error){if(!silent)message('messagesHint',error.message,true);}
+  }
+  function renderMessageView(data){
+    const contacts=data.contacts||messageContacts;
+    const messages=data.messages||[];
+    $('messageContacts').innerHTML=contacts.map(contact=>{
+      const unread=unreadMessages[contact.id]||0;
+      return '<button type="button" class="message-contact '+(contact.id===activeMessageContact?'active':'')+'" data-message-contact="'+contact.id+'"><span class="conversation-avatar">'+escapeHtml(contact.email.slice(0,2).toUpperCase())+'</span><span class="message-contact-copy"><b>'+escapeHtml(contact.email)+'</b><small>'+(contact.role==='super_admin'?'Super Admin':'Administrateur')+'</small></span>'+(unread?'<span class="message-unread">'+unread+'</span>':'')+'</button>';
+    }).join('')||'<div class="empty-state">Aucun autre administrateur enregistré.</div>';
+    document.querySelectorAll('[data-message-contact]').forEach(button=>button.addEventListener('click',async()=>{activeMessageContact=button.dataset.messageContact;await refreshMessages();}));
+    const contact=contacts.find(item=>item.id===activeMessageContact);
+    $('conversationName').textContent=contact?contact.email:'Sélectionnez un administrateur';
+    $('conversationAvatar').textContent=contact?contact.email.slice(0,2).toUpperCase():'RB';
+    $('conversationStatus').textContent=contact?'Conversation privée':'Messagerie interne sécurisée';
+    $('messageBody').disabled=!contact;$('sendMessageBtn').disabled=!contact;
+    $('conversationMessages').innerHTML=messages.map(item=>{
+      const mine=item.sender_id===currentAdmin.id;
+      return '<article class="chat-bubble '+(mine?'mine':'theirs')+'"><p>'+escapeHtml(item.body).replace(/\n/g,'<br>')+'</p><small>'+(mine?'Vous':'')+' · '+new Date(item.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+(mine&&item.read_at?' · Lu':'')+'</small></article>';
+    }).join('')||'<div class="empty-state">Aucun message. Envoyez le premier message à cet administrateur.</div>';
+    $('conversationMessages').scrollTop=$('conversationMessages').scrollHeight;
+    refreshIcons();
+  }
+  $('messageForm').addEventListener('submit',async event=>{
+    event.preventDefault();const body=$('messageBody').value.trim();if(!body||!activeMessageContact)return;
+    const button=$('sendMessageBtn');button.disabled=true;
+    try{
+      const result=await api('/api/messages',{method:'POST',body:JSON.stringify({recipientId:activeMessageContact,body})});
+      $('messageBody').value='';await refreshMessages(true);
+      if(!result.pushConfigured)message('messagesHint','Message envoyé. Les notifications push nécessitent encore la configuration VAPID côté serveur.');
+      else if(!result.pushSent)message('messagesHint','Message envoyé. Le destinataire n’a pas encore activé les notifications sur son appareil.');
+      else message('messagesHint','Message envoyé et notification transmise.');
+    }catch(error){message('messagesHint',error.message,true);}
+    finally{button.disabled=false;}
+  });
+  function base64UrlToUint8Array(value){
+    const padding='='.repeat((4-value.length%4)%4);
+    const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+    return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
+  }
+  $('enablePushBtn').addEventListener('click',async()=>{
+    const button=$('enablePushBtn');button.disabled=true;
+    try{
+      if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('Les notifications push ne sont pas prises en charge par ce navigateur.');
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted')throw new Error('Autorisez les notifications dans les paramètres du téléphone.');
+      const config=await api('/api/push');
+      if(!config.publicKey)throw new Error('La clé VAPID du serveur doit être configurée avant l’activation.');
+      const registration=await navigator.serviceWorker.ready;
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToUint8Array(config.publicKey)});
+      await api('/api/push',{method:'POST',body:JSON.stringify({subscription:subscription.toJSON()})});
+      button.textContent='Notifications activées';message('messagesHint','Cet appareil recevra les notifications Road Business Admin.');
+      notify('Notifications activées sur cet appareil.');
+    }catch(error){message('messagesHint',error.message,true);notify(error.message,true);}
+    finally{button.disabled=false;refreshIcons();}
+  });
   // Application mobile installable (PWA) — l'authentification reste obligatoire.
   let deferredInstallPrompt=null;
   const installButtons=[...document.querySelectorAll('[data-install-app]')];
