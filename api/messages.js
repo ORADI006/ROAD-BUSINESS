@@ -7,7 +7,7 @@ const ALLOWED_MIME = new Set([
   'application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  'application/zip','text/plain','text/csv','image/jpeg','image/png','image/webp','image/gif',
+  'application/zip','application/x-zip-compressed','text/plain','text/csv','image/jpeg','image/png','image/webp','image/gif',
   'audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/wav','audio/x-m4a'
 ]);
 const storageHeaders = () => ({ apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': 'application/json' });
