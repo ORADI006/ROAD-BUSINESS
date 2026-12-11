@@ -320,3 +320,67 @@ body{width:100%;max-width:100%;overflow-x:hidden}
  .top-actions .install-app-btn.compact{font-size:0}
 }
 @media(prefers-reduced-motion:reduce){.view-panel,.auth-card{animation:none}}
+
+
+/* Messagerie inspirée des applications de chat — responsive et personnalisable */
+.messages-toolbar{align-items:flex-start;gap:22px}
+.messages-toolbar-copy{flex:1;min-width:220px}
+.message-preferences{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.message-setting{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--glass-strong);cursor:pointer}
+.message-setting input[type="checkbox"]{width:17px;height:17px;accent-color:var(--chat-accent);flex:0 0 auto}
+.message-setting span{display:grid;gap:2px}
+.message-setting b{font-size:10px;color:var(--ink)}
+.message-setting small{font-size:9px;color:var(--muted)}
+.color-setting input[type="color"]{width:34px;height:32px;padding:2px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer}
+.messenger-layout{grid-template-columns:minmax(230px,.68fr) minmax(0,1.9fr);gap:12px;min-height:600px}
+.contacts-panel,.conversation-panel{border-radius:20px}
+.contacts-panel{background:var(--glass-strong)}
+.message-contacts{gap:5px}
+.message-contact{padding:12px;border-radius:14px;transition:background .18s,border-color .18s}
+.message-contact:hover,.message-contact.active{background:var(--chat-accent-soft);border-color:color-mix(in srgb,var(--chat-accent) 35%,transparent)}
+.message-unread{background:var(--chat-accent)}
+.conversation-panel{min-height:600px;overflow:hidden;background:var(--glass-strong)}
+.conversation-header{padding:2px 2px 15px}
+.conversation-heading{min-width:0;flex:1}
+.conversation-heading b{overflow-wrap:anywhere}
+.conversation-secure{display:flex;align-items:center;gap:5px;color:var(--green);font-size:10px;font-weight:700}
+.conversation-secure [data-lucide]{width:15px;height:15px}
+.conversation-messages{max-height:none;min-height:360px;padding:20px 12px;background-color:var(--chat-accent-soft);background-image:radial-gradient(color-mix(in srgb,var(--chat-accent) 9%,transparent) .7px,transparent .7px);background-size:17px 17px;border-radius:14px;margin:12px 0}
+.chat-bubble{max-width:min(78%,560px);padding:11px 14px;border-radius:17px;box-shadow:0 3px 10px rgba(15,35,55,.06);animation:chatIn .18s ease-out}
+.chat-bubble.mine{background:var(--chat-accent);color:#fff;border-bottom-right-radius:5px}
+.chat-bubble.theirs{background:var(--glass-strong);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px}
+.chat-bubble small{font-size:9px;text-align:right}
+.message-compose{padding-top:12px}
+.message-compose textarea{min-height:50px;border-radius:15px;background:var(--glass-strong)}
+.message-compose .primary-btn,.message-preferences .primary-btn{background:var(--chat-accent);border-color:var(--chat-accent)}
+@keyframes chatIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme="dark"] .chat-bubble.mine{background:var(--chat-accent);color:#fff}
+html[data-theme="dark"] .chat-bubble.theirs{background:#1b2d40;color:#e6eef7}
+@media(max-width:900px){
+ .messages-toolbar{flex-direction:column;align-items:stretch}
+ .message-preferences{justify-content:flex-start}
+ .messenger-layout{grid-template-columns:minmax(0,1fr);min-height:0}
+ .contacts-panel{padding:13px}
+ .message-contacts{display:flex;overflow-x:auto;gap:8px;padding:2px 1px 8px;scroll-snap-type:x proximity}
+ .message-contact{flex:0 0 min(245px,78vw);scroll-snap-align:start}
+ .conversation-panel{min-height:520px}
+ .conversation-messages{min-height:330px;max-height:55vh}
+}
+@media(max-width:520px){
+ .messages-toolbar{padding:15px}
+ .message-preferences{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+ .message-setting{min-width:0;padding:9px}
+ .message-setting small{line-height:1.35}
+ .message-preferences .primary-btn{grid-column:1/-1;justify-content:center;width:100%}
+ .messenger-layout{gap:9px}
+ .contacts-panel,.conversation-panel{padding:11px;border-radius:16px}
+ .message-contact{flex-basis:78vw;padding:9px}
+ .conversation-panel{min-height:500px}
+ .conversation-messages{min-height:300px;max-height:52vh;padding:14px 8px}
+ .chat-bubble{max-width:91%;font-size:12px;padding:10px 12px}
+ .message-compose{flex-direction:row;align-items:flex-end}
+ .message-compose textarea{min-height:46px}
+ .message-compose .primary-btn{width:48px;min-width:48px;height:46px;padding:0;justify-content:center;font-size:0}
+ .message-compose .primary-btn [data-lucide]{width:19px;height:19px}
+ .conversation-secure{font-size:0}
+}
