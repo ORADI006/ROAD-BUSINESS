@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     if (!response.ok) return json(res, 502, { error: data.message || 'Ouverture de la pièce jointe impossible.' });
     const signed = data.signedURL || data.signedUrl || data.url;
     if (!signed) return json(res, 502, { error: 'Lien sécurisé indisponible.' });
-    const destination = signed.startsWith('http') ? signed : SUPABASE_URL + (signed.startsWith('/') ? '' : '/storage/v1/') + signed;
+    const destination = signed.startsWith('http') ? signed : SUPABASE_URL + '/storage/v1' + (signed.startsWith('/') ? signed : '/' + signed);
     res.statusCode = 302;
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Location', destination);
