@@ -158,3 +158,37 @@ html[data-theme="dark"] .hours-time input{background:#102033;border-color:#30465
 .auth-card .install-app-btn{width:100%;margin-top:10px}
 html[data-theme="dark"] .install-app-btn{background:#1a3048;border-color:#45617d;color:#b9ddff}
 @media(max-width:760px){.top-actions .install-app-btn.compact{font-size:0;padding:9px}.top-actions .install-app-btn.compact svg{width:19px;height:19px}}
+
+
+/* Messagerie interne Road Business */
+.nav-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e05260;color:#fff;font-size:10px;font-weight:800;margin-left:auto}
+.nav-count[hidden]{display:none}
+.messages-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;margin-bottom:18px;border-radius:18px}
+.messages-toolbar h3{margin:5px 0;font-size:17px}.messages-toolbar p{margin:0;color:var(--muted);font-size:12px}
+.messenger-layout{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.8fr);gap:16px;min-height:520px}
+.contacts-panel,.conversation-panel{min-width:0;padding:17px;border-radius:18px}
+.message-contacts{display:grid;gap:7px;margin-top:12px}
+.message-contact{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1px solid transparent;border-radius:13px;background:transparent;text-align:left;cursor:pointer;color:var(--ink)}
+.message-contact:hover,.message-contact.active{background:rgba(37,99,235,.09);border-color:rgba(37,99,235,.2)}
+.conversation-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:#e5f1fc;color:#2369a8;font-size:12px;font-weight:800}
+.message-contact-copy{display:grid;min-width:0;gap:4px}.message-contact-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.message-contact-copy small{font-size:10px;color:var(--muted)}
+.message-unread{margin-left:auto;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#2563eb;color:#fff;font-size:10px;font-weight:800}
+.conversation-panel{display:flex;flex-direction:column;min-height:520px}
+.conversation-header{display:flex;align-items:center;gap:11px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.conversation-header b{display:block;font-size:13px}.conversation-header small{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.conversation-messages{display:flex;flex:1;flex-direction:column;gap:12px;overflow:auto;max-height:420px;padding:18px 4px}
+.chat-bubble{max-width:min(82%,520px);padding:11px 13px;border-radius:15px;font-size:13px;overflow-wrap:anywhere}
+.chat-bubble p{margin:0;line-height:1.55;white-space:normal}.chat-bubble small{display:block;margin-top:7px;font-size:9px;opacity:.7}
+.chat-bubble.mine{align-self:flex-end;background:#dceeff;color:#173d60;border-bottom-right-radius:4px}
+.chat-bubble.theirs{align-self:flex-start;background:#edf2f7;color:#26394c;border-bottom-left-radius:4px}
+.message-compose{display:flex;align-items:flex-end;gap:10px;padding-top:13px;border-top:1px solid var(--line)}
+.message-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:130px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.message-compose .primary-btn{white-space:nowrap;display:flex;align-items:center;gap:7px}
+html[data-theme="dark"] .message-contact{color:#d9e8f7}
+html[data-theme="dark"] .message-contact:hover,html[data-theme="dark"] .message-contact.active{background:#1a3048;border-color:#45617d}
+html[data-theme="dark"] .conversation-avatar{background:#1c3b59;color:#a5d5ff}
+html[data-theme="dark"] .chat-bubble.mine{background:#1d4a70;color:#e2f1ff}
+html[data-theme="dark"] .chat-bubble.theirs{background:#20364d;color:#e0ebf5}
+html[data-theme="dark"] .message-compose textarea{background:#102033;border-color:#30465e;color:#e7eef7}
+@media(max-width:760px){.messenger-layout{grid-template-columns:1fr;min-height:0}.contacts-panel{padding:13px}.message-contacts{grid-template-columns:1fr 1fr}.conversation-panel{min-height:480px;padding:13px}.messages-toolbar{align-items:stretch;flex-direction:column}.messages-toolbar .primary-btn{justify-content:center}.chat-bubble{max-width:92%}}
+@media(max-width:430px){.message-contacts{grid-template-columns:1fr}.message-compose{align-items:stretch;flex-direction:column}.message-compose .primary-btn{justify-content:center}}
