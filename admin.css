@@ -469,3 +469,6 @@ html[data-theme="dark"] .chat-bubble.theirs{background:#1b2d40;color:#e6eef7}
  .message-compose .primary-btn [data-lucide]{width:18px;height:18px}
  .recording-status{order:4}
 }
+
+.message-compose-note{flex:1 0 100%;font-size:10px;color:var(--muted);padding:0 2px}
+@media(max-width:520px){.message-compose-note{order:5;line-height:1.4}}
