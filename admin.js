@@ -220,11 +220,53 @@
 
 
   // Messagerie interne et notifications push de l'équipe.
-  let messageContacts=[], unreadMessages={};
+  let messageContacts=[], unreadMessages={}, knownMessageIds=new Set(), messageHistoryInitialized=false, messageSoundEnabled=true, chatAccentColor='#168b68', messageAudioContext=null;
+  function applyChatPreferences(){
+    try{messageSoundEnabled=localStorage.getItem('rb-message-sound')!=='off';chatAccentColor=localStorage.getItem('rb-chat-accent')||'#168b68';}catch{}
+    const sound=$('messageSoundToggle'), color=$('chatColorPicker');
+    if(sound)sound.checked=messageSoundEnabled;
+    if(color)color.value=chatAccentColor;
+    document.documentElement.style.setProperty('--chat-accent',chatAccentColor);
+    document.documentElement.style.setProperty('--chat-accent-soft',chatAccentColor+'20');
+  }
+  function unlockMessageAudio(){
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return;
+      if(!messageAudioContext)messageAudioContext=new AudioContextClass();
+      if(messageAudioContext.state==='suspended')messageAudioContext.resume();
+    }catch{}
+  }
+  function playMessageSound(){
+    if(!messageSoundEnabled)return;
+    try{
+      unlockMessageAudio();
+      if(!messageAudioContext)return;
+      const ctx=messageAudioContext, oscillator=ctx.createOscillator(), gain=ctx.createGain(), now=ctx.currentTime;
+      oscillator.type='sine';oscillator.frequency.setValueAtTime(740,now);oscillator.frequency.exponentialRampToValueAtTime(520,now+.12);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.13,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);
+      oscillator.connect(gain);gain.connect(ctx.destination);oscillator.start(now);oscillator.stop(now+.21);
+    }catch{}
+  }
+  document.addEventListener('pointerdown',unlockMessageAudio,{once:true});
+  document.addEventListener('keydown',unlockMessageAudio,{once:true});
+  $('messageSoundToggle').addEventListener('change',event=>{
+    messageSoundEnabled=event.target.checked;
+    try{localStorage.setItem('rb-message-sound',messageSoundEnabled?'on':'off')}catch{}
+    if(messageSoundEnabled){unlockMessageAudio();playMessageSound();}
+    notify(messageSoundEnabled?'Son des messages activé.':'Son des messages désactivé.');
+  });
+  $('chatColorPicker').addEventListener('input',event=>{
+    chatAccentColor=event.target.value;
+    document.documentElement.style.setProperty('--chat-accent',chatAccentColor);
+    document.documentElement.style.setProperty('--chat-accent-soft',chatAccentColor+'20');
+    try{localStorage.setItem('rb-chat-accent',chatAccentColor)}catch{}
+  });
+  applyChatPreferences();
   async function initMessaging(){
     if(messageRefreshTimer)clearInterval(messageRefreshTimer);
     await refreshMessages();
-    messageRefreshTimer=setInterval(()=>{if(currentAdmin && $('view-messages').classList.contains('active'))refreshMessages(true);},18000);
+    messageRefreshTimer=setInterval(()=>{if(currentAdmin && $('view-messages').classList.contains('active'))refreshMessages(true);},7000);
     if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) $('enablePushBtn').textContent='Notifications non prises en charge';
   }
   async function refreshMessages(silent=false){
@@ -238,16 +280,20 @@
       if(!requestedContact && activeMessageContact && messageContacts.some(c=>c.id===activeMessageContact)){
         const selected=await api('/api/messages?with='+encodeURIComponent(activeMessageContact));
         messageContacts=selected.contacts||messageContacts;unreadMessages=selected.unread||unreadMessages;
-        renderMessageView(selected);
-      }else renderMessageView(data);
+        renderMessageView(selected,silent);
+      }else renderMessageView(data,silent);
       const total=Object.values(unreadMessages).reduce((sum,n)=>sum+n,0);
       $('messageUnreadBadge').textContent=total>99?'99+':String(total);
       $('messageUnreadBadge').hidden=!total;
     }catch(error){if(!silent)message('messagesHint',error.message,true);}
   }
-  function renderMessageView(data){
+  function renderMessageView(data,silent=false){
     const contacts=data.contacts||messageContacts;
     const messages=data.messages||[];
+    const incoming=messages.filter(item=>item.recipient_id===currentAdmin.id&&!knownMessageIds.has(item.id));
+    if(messageHistoryInitialized&&silent&&incoming.length&&document.visibilityState==='visible')playMessageSound();
+    messages.forEach(item=>knownMessageIds.add(item.id));
+    messageHistoryInitialized=true;
     $('messageContacts').innerHTML=contacts.map(contact=>{
       const unread=unreadMessages[contact.id]||0;
       return '<button type="button" class="message-contact '+(contact.id===activeMessageContact?'active':'')+'" data-message-contact="'+contact.id+'"><span class="conversation-avatar">'+escapeHtml(contact.email.slice(0,2).toUpperCase())+'</span><span class="message-contact-copy"><b>'+escapeHtml(contact.email)+'</b><small>'+(contact.role==='super_admin'?'Super Admin':'Administrateur')+'</small></span>'+(unread?'<span class="message-unread">'+unread+'</span>':'')+'</button>';
