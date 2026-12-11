@@ -291,8 +291,14 @@
       const config=await api('/api/push');
       if(!config.publicKey)throw new Error('La clé VAPID du serveur doit être configurée avant l’activation.');
       const registration=await navigator.serviceWorker.ready;
+      const applicationServerKey=base64UrlToUint8Array(config.publicKey);
       let subscription=await registration.pushManager.getSubscription();
-      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToUint8Array(config.publicKey)});
+      if(subscription){
+        const existingKey=subscription.options?.applicationServerKey;
+        const sameKey=existingKey&&new Uint8Array(existingKey).length===applicationServerKey.length&&new Uint8Array(existingKey).every((value,index)=>value===applicationServerKey[index]);
+        if(!sameKey){await subscription.unsubscribe();subscription=null;}
+      }
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
       await api('/api/push',{method:'POST',body:JSON.stringify({subscription:subscription.toJSON()})});
       button.textContent='Notifications activées';message('messagesHint','Cet appareil recevra les notifications Road Business Admin.');
       notify('Notifications activées sur cet appareil.');
