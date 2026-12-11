@@ -4,7 +4,7 @@ self.addEventListener('activate',event=>{event.waitUntil(self.clients.claim());}
 self.addEventListener('push',event=>{
   let data={title:'Road Business Admin',body:'Vous avez reçu un nouveau message.',url:'/admin.html'};
   try{if(event.data)data={...data,...event.data.json()};}catch{}
-  event.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:'/icons/road-business-admin.svg',badge:'/icons/road-business-admin.svg',tag:data.tag||'rb-admin-message',data:{url:data.url||'/admin.html'},renotify:true}));
+  event.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:'/icons/road-business-admin.svg',badge:'/icons/road-business-admin.svg',tag:data.tag||'rb-admin-message',data:{url:data.url||'/admin.html'},renotify:true,silent:false,vibrate:[180,90,180]}));
 });
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
