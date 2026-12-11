@@ -382,7 +382,7 @@
         if(!blob.size)return;
         if(blob.size>25*1024*1024){notify('Le vocal dépasse la limite de 25 Mo.',true);return;}
         const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';
-        const file=new File([blob],'vocal-'+Date.now()+'.'+ext,{type:blob.type});
+        const file=new File([blob],'vocal-'+Date.now()+'.'+ext,{type:(blob.type||'audio/webm').split(';')[0]});
         try{await uploadChatAttachment(file,'voice');notify('Message vocal envoyé.');}
         catch(error){message('messagesHint',error.message,true);notify(error.message,true);}
       });
