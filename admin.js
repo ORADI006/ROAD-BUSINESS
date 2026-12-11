@@ -7,6 +7,7 @@
   const SUPABASE_KEY = 'sb_publishable_Y4j8-gqM25IVAg5dYTUOgQ_sgsPrpuc';
   const slots = [['hero','Accueil — image principale'],['about','À propos — présentation'],['material_sand','Matériaux — Sable'],['material_gravel','Matériaux — Gravier'],['material_stone','Matériaux — Moellon'],['vehicle_1','Véhicules — Photo 1'],['vehicle_2','Véhicules — Photo 2'],['vehicle_3','Véhicules — Photo 3']];
   let currentAdmin=null, media=[], admins=[], filter='all', toastTimer=null, activeMessageContact=null, messageRefreshTimer=null;
+  let messagesRefreshing=false,lastRenderedMessagesKey='',lastRenderedContactsKey='';
   const permissionOptions=[['media.manage','Gérer la bibliothèque média']];
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const slotName = slot => slots.find(item=>item[0]===slot)?.[1] || 'Bibliothèque';
@@ -270,22 +271,25 @@
     if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) $('enablePushBtn').textContent='Notifications non prises en charge';
   }
   async function refreshMessages(silent=false){
-    if(!currentAdmin)return;
+    if(!currentAdmin||messagesRefreshing)return;
+    messagesRefreshing=true;
     try{
       const query=activeMessageContact?'?with='+encodeURIComponent(activeMessageContact):'';
       const requestedContact=activeMessageContact;
       const data=await api('/api/messages'+query);
       messageContacts=data.contacts||[];unreadMessages=data.unread||{};
       if(!activeMessageContact && messageContacts.length) activeMessageContact=messageContacts[0].id;
+      let viewData=data;
       if(!requestedContact && activeMessageContact && messageContacts.some(c=>c.id===activeMessageContact)){
-        const selected=await api('/api/messages?with='+encodeURIComponent(activeMessageContact));
-        messageContacts=selected.contacts||messageContacts;unreadMessages=selected.unread||unreadMessages;
-        renderMessageView(selected,silent);
-      }else renderMessageView(data,silent);
+        viewData=await api('/api/messages?with='+encodeURIComponent(activeMessageContact));
+        messageContacts=viewData.contacts||messageContacts;unreadMessages=viewData.unread||unreadMessages;
+      }
+      renderMessageView(viewData,silent);
       const total=Object.values(unreadMessages).reduce((sum,n)=>sum+n,0);
       $('messageUnreadBadge').textContent=total>99?'99+':String(total);
       $('messageUnreadBadge').hidden=!total;
     }catch(error){if(!silent)message('messagesHint',error.message,true);}
+    finally{messagesRefreshing=false;}
   }
   function renderMessageView(data,silent=false){
     const contacts=data.contacts||messageContacts;
@@ -294,32 +298,44 @@
     if(messageHistoryInitialized&&silent&&incoming.length&&document.visibilityState==='visible')playMessageSound();
     messages.forEach(item=>knownMessageIds.add(item.id));
     messageHistoryInitialized=true;
-    $('messageContacts').innerHTML=contacts.map(contact=>{
-      const unread=unreadMessages[contact.id]||0;
-      return '<button type="button" class="message-contact '+(contact.id===activeMessageContact?'active':'')+'" data-message-contact="'+contact.id+'"><span class="conversation-avatar">'+escapeHtml(contact.email.slice(0,2).toUpperCase())+'</span><span class="message-contact-copy"><b>'+escapeHtml(contact.email)+'</b><small>'+(contact.role==='super_admin'?'Super Admin':'Administrateur')+'</small></span>'+(unread?'<span class="message-unread">'+unread+'</span>':'')+'</button>';
-    }).join('')||'<div class="empty-state">Aucun autre administrateur enregistré.</div>';
-    document.querySelectorAll('[data-message-contact]').forEach(button=>button.addEventListener('click',async()=>{activeMessageContact=button.dataset.messageContact;await refreshMessages();}));
+
+    const contactsKey=JSON.stringify(contacts.map(contact=>[contact.id,contact.email,contact.role,unreadMessages[contact.id]||0]));
+    if(contactsKey!==lastRenderedContactsKey){
+      $('messageContacts').innerHTML=contacts.map(contact=>{
+        const unread=unreadMessages[contact.id]||0;
+        return '<button type="button" class="message-contact '+(contact.id===activeMessageContact?'active':'')+'" data-message-contact="'+contact.id+'"><span class="conversation-avatar">'+escapeHtml(contact.email.slice(0,2).toUpperCase())+'</span><span class="message-contact-copy"><b>'+escapeHtml(contact.email)+'</b><small>'+(contact.role==='super_admin'?'Super Admin':'Administrateur')+'</small></span>'+(unread?'<span class="message-unread">'+unread+'</span>':'')+'</button>';
+      }).join('')||'<div class="empty-state">Aucun autre administrateur enregistré.</div>';
+      document.querySelectorAll('[data-message-contact]').forEach(button=>button.addEventListener('click',async()=>{activeMessageContact=button.dataset.messageContact;lastRenderedMessagesKey='';lastRenderedContactsKey='';await refreshMessages();}));
+      lastRenderedContactsKey=contactsKey;
+    }
     const contact=contacts.find(item=>item.id===activeMessageContact);
     $('conversationName').textContent=contact?contact.email:'Sélectionnez un administrateur';
     $('conversationAvatar').textContent=contact?contact.email.slice(0,2).toUpperCase():'RB';
     $('conversationStatus').textContent=contact?'Conversation privée':'Messagerie interne sécurisée';
     $('messageBody').disabled=!contact;$('sendMessageBtn').disabled=!contact;
     $('attachmentBtn').disabled=!contact;$('recordVoiceBtn').disabled=!contact;
-    $('conversationMessages').innerHTML=messages.map(item=>{
-      const mine=item.sender_id===currentAdmin.id;
-      const stamp=new Date(item.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
-      let attachment='';
-      if(item.message_type==='voice'&&item.attachment_path){
-        attachment='<div class="chat-attachment chat-voice"><audio controls preload="none" src="/api/messages?file='+encodeURIComponent(item.id)+'"></audio><small>Message vocal · '+escapeHtml(item.attachment_name||'Audio')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></div>';
-      }else if(item.message_type==='file'&&item.attachment_path){
-        attachment='<a class="chat-attachment chat-file" href="/api/messages?file='+encodeURIComponent(item.id)+'" target="_blank" rel="noopener"><i data-lucide="file-down"></i><span><b>'+escapeHtml(item.attachment_name||'Pièce jointe')+'</b><small>'+escapeHtml(item.attachment_mime||'Fichier')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></span></a>';
-      }
-      const textBody=item.body?'<p>'+escapeHtml(item.body).replace(/\n/g,'<br>')+'</p>':'';
-      return '<article class="chat-bubble '+(mine?'mine':'theirs')+'">'+textBody+attachment+'<div class="chat-message-meta"><small>'+(mine?'Vous':'')+' · '+stamp+(mine&&item.read_at?' · Lu':'')+'</small>'+(mine?'<button type="button" class="delete-chat-message" data-delete-message="'+escapeHtml(item.id)+'" title="Supprimer mon message" aria-label="Supprimer mon message"><i data-lucide="trash-2"></i></button>':'')+'</div></article>';
-    }).join('')||'<div class="empty-state">Aucun message. Envoyez le premier message à cet administrateur.</div>';
-    document.querySelectorAll('[data-delete-message]').forEach(button=>button.addEventListener('click',()=>deleteChatMessage(button.dataset.deleteMessage)));
-    $('conversationMessages').scrollTop=$('conversationMessages').scrollHeight;
-    refreshIcons();
+
+    const messagesKey=activeMessageContact+':'+JSON.stringify(messages.map(item=>[item.id,item.body,item.created_at,item.read_at,item.message_type,item.attachment_name,item.attachment_size]));
+    if(messagesKey!==lastRenderedMessagesKey){
+      const list=$('conversationMessages');
+      const wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<100;
+      list.innerHTML=messages.map(item=>{
+        const mine=item.sender_id===currentAdmin.id;
+        const stamp=new Date(item.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+        let attachment='';
+        if(item.message_type==='voice'&&item.attachment_path){
+          attachment='<div class="chat-attachment chat-voice"><audio controls preload="none" src="/api/messages?file='+encodeURIComponent(item.id)+'"></audio><small>Message vocal · '+escapeHtml(item.attachment_name||'Audio')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></div>';
+        }else if(item.message_type==='file'&&item.attachment_path){
+          attachment='<a class="chat-attachment chat-file" href="/api/messages?file='+encodeURIComponent(item.id)+'" target="_blank" rel="noopener"><i data-lucide="file-down"></i><span><b>'+escapeHtml(item.attachment_name||'Pièce jointe')+'</b><small>'+escapeHtml(item.attachment_mime||'Fichier')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></span></a>';
+        }
+        const textBody=item.body?'<p>'+escapeHtml(item.body).replace(/\n/g,'<br>')+'</p>':'';
+        return '<article class="chat-bubble '+(mine?'mine':'theirs')+'">'+textBody+attachment+'<div class="chat-message-meta"><small>'+(mine?'Vous':'')+' · '+stamp+(mine&&item.read_at?' · Lu':'')+'</small>'+(mine?'<button type="button" class="delete-chat-message" data-delete-message="'+escapeHtml(item.id)+'" title="Supprimer mon message" aria-label="Supprimer mon message"><i data-lucide="trash-2"></i></button>':'')+'</div></article>';
+      }).join('')||'<div class="empty-state">Aucun message. Envoyez le premier message à cet administrateur.</div>';
+      document.querySelectorAll('[data-delete-message]').forEach(button=>button.addEventListener('click',()=>deleteChatMessage(button.dataset.deleteMessage)));
+      if(wasNearBottom||!lastRenderedMessagesKey||incoming.length)list.scrollTop=list.scrollHeight;
+      lastRenderedMessagesKey=messagesKey;
+      refreshIcons();
+    }
   }
   async function deleteChatMessage(id){
     if(!confirm('Supprimer définitivement ce message et sa pièce jointe éventuelle ?'))return;
@@ -332,13 +348,17 @@
     if(!activeMessageContact)throw new Error('Sélectionnez un administrateur.');
     if(!file||!file.size)throw new Error('Fichier vide ou invalide.');
     if(file.size>25*1024*1024)throw new Error('La limite est de 25 Mo par fichier.');
-    const mime=(file.type||'').toLowerCase();
-    const allowed=['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/zip','text/plain','text/csv','image/jpeg','image/png','image/webp','image/gif','audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/wav','audio/x-m4a'];
+    const extension=(file.name.split('.').pop()||'').toLowerCase();
+    const mimeByExtension={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',zip:'application/zip',txt:'text/plain',csv:'text/csv',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
+    const mime=(file.type||mimeByExtension[extension]||'').toLowerCase().split(';')[0];
+    const allowed=['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/zip','application/x-zip-compressed','text/plain','text/csv','image/jpeg','image/png','image/webp','image/gif','audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/wav','audio/x-m4a'];
     if(!allowed.includes(mime))throw new Error('Format non pris en charge. Utilisez PDF, Office, ZIP, image ou audio.');
     const signed=await api('/api/messages',{method:'POST',body:JSON.stringify({action:'sign-upload',recipientId:activeMessageContact,messageType,fileName:file.name,mimeType:mime,fileSize:file.size})});
-    const uploadUrl=signed.signedURL.startsWith('http')?signed.signedURL:SUPABASE_URL+'/storage/v1'+signed.signedURL;
-    const upload=await fetch(uploadUrl,{method:'PUT',headers:{apikey:SUPABASE_KEY,'Content-Type':mime,'x-upsert':'false'},body:file});
-    if(!upload.ok)throw new Error('Le téléversement sécurisé a échoué. Vérifiez votre connexion puis réessayez.');
+    if(!signed.signedURL)throw new Error('Supabase n’a pas fourni de lien de téléversement sécurisé.');
+    let uploadUrl=signed.signedURL.startsWith('http')?signed.signedURL:SUPABASE_URL+'/storage/v1'+(signed.signedURL.startsWith('/')?signed.signedURL:'/'+signed.signedURL);
+    if(signed.token&&!/[?&]token=/.test(uploadUrl)){uploadUrl+=(uploadUrl.includes('?')?'&':'?')+'token='+encodeURIComponent(signed.token);}
+    const upload=await fetch(uploadUrl,{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':mime,'x-upsert':'false'},body:file});
+    if(!upload.ok){let detail='';try{const failure=await upload.json();detail=failure.message||failure.error||'';}catch{}throw new Error(detail||('Le téléversement sécurisé a échoué (HTTP '+upload.status+').'));}
     try{
       const result=await api('/api/messages',{method:'POST',body:JSON.stringify({
         recipientId:activeMessageContact,messageType,attachmentPath:signed.path,
