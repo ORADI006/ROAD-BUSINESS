@@ -258,8 +258,8 @@
   });
   $('chatColorPicker').addEventListener('input',event=>{
     chatAccentColor=event.target.value;
-    document.documentElement.style.setProperty('--chat-accent',chatAccentColor);
-    document.documentElement.style.setProperty('--chat-accent-soft',chatAccentColor+'20');
+    $('view-messages').style.setProperty('--chat-accent',chatAccentColor);
+    $('view-messages').style.setProperty('--chat-accent-soft',chatAccentColor+'20');
     try{localStorage.setItem('rb-chat-accent:'+((currentAdmin&&currentAdmin.id)||'guest'),chatAccentColor)}catch{}
   });
   applyChatPreferences();
