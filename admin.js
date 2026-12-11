@@ -338,6 +338,27 @@
     window.addEventListener('load',()=>navigator.serviceWorker.register('/admin-sw.js',{scope:'/'}).catch(()=>{}));
   }
 
+  // Vérifie régulièrement la version publiée pour actualiser les applications PWA ouvertes.
+  let knownReleaseVersion=null, releaseCheckInProgress=false;
+  async function checkPublishedVersion(){
+    if(releaseCheckInProgress||document.visibilityState==='hidden')return;
+    releaseCheckInProgress=true;
+    try{
+      const response=await fetch('/api/version',{cache:'no-store',credentials:'same-origin'});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(!data.version)return;
+      if(knownReleaseVersion===null)knownReleaseVersion=data.version;
+      else if(data.version!==knownReleaseVersion){
+        knownReleaseVersion=data.version;
+        window.location.reload();
+      }
+    }catch{}finally{releaseCheckInProgress=false;}
+  }
+  checkPublishedVersion();
+  setInterval(checkPublishedVersion,120000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkPublishedVersion();});
+
   applyTheme(document.documentElement.dataset.theme||'light');
   refreshIcons();
   checkSession();
