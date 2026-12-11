@@ -229,11 +229,13 @@
     if(!currentAdmin)return;
     try{
       const query=activeMessageContact?'?with='+encodeURIComponent(activeMessageContact):'';
+      const requestedContact=activeMessageContact;
       const data=await api('/api/messages'+query);
       messageContacts=data.contacts||[];unreadMessages=data.unread||{};
       if(!activeMessageContact && messageContacts.length) activeMessageContact=messageContacts[0].id;
-      if(activeMessageContact && !data.messages && messageContacts.some(c=>c.id===activeMessageContact)){
+      if(!requestedContact && activeMessageContact && messageContacts.some(c=>c.id===activeMessageContact)){
         const selected=await api('/api/messages?with='+encodeURIComponent(activeMessageContact));
+        messageContacts=selected.contacts||messageContacts;unreadMessages=selected.unread||unreadMessages;
         renderMessageView(selected);
       }else renderMessageView(data);
       const total=Object.values(unreadMessages).reduce((sum,n)=>sum+n,0);
