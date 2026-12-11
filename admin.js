@@ -304,24 +304,119 @@
     $('conversationAvatar').textContent=contact?contact.email.slice(0,2).toUpperCase():'RB';
     $('conversationStatus').textContent=contact?'Conversation privée':'Messagerie interne sécurisée';
     $('messageBody').disabled=!contact;$('sendMessageBtn').disabled=!contact;
+    $('attachmentBtn').disabled=!contact;$('recordVoiceBtn').disabled=!contact;
     $('conversationMessages').innerHTML=messages.map(item=>{
       const mine=item.sender_id===currentAdmin.id;
-      return '<article class="chat-bubble '+(mine?'mine':'theirs')+'"><p>'+escapeHtml(item.body).replace(/\n/g,'<br>')+'</p><small>'+(mine?'Vous':'')+' · '+new Date(item.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+(mine&&item.read_at?' · Lu':'')+'</small></article>';
+      const stamp=new Date(item.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+      let attachment='';
+      if(item.message_type==='voice'&&item.attachment_path){
+        attachment='<div class="chat-attachment chat-voice"><audio controls preload="none" src="/api/message-file?id='+encodeURIComponent(item.id)+'"></audio><small>Message vocal · '+escapeHtml(item.attachment_name||'Audio')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></div>';
+      }else if(item.message_type==='file'&&item.attachment_path){
+        attachment='<a class="chat-attachment chat-file" href="/api/message-file?id='+encodeURIComponent(item.id)+'" target="_blank" rel="noopener"><i data-lucide="file-down"></i><span><b>'+escapeHtml(item.attachment_name||'Pièce jointe')+'</b><small>'+escapeHtml(item.attachment_mime||'Fichier')+' · '+formatSize(Number(item.attachment_size)||0)+'</small></span></a>';
+      }
+      const textBody=item.body?'<p>'+escapeHtml(item.body).replace(/\n/g,'<br>')+'</p>':'';
+      return '<article class="chat-bubble '+(mine?'mine':'theirs')+'">'+textBody+attachment+'<div class="chat-message-meta"><small>'+(mine?'Vous':'')+' · '+stamp+(mine&&item.read_at?' · Lu':'')+'</small>'+(mine?'<button type="button" class="delete-chat-message" data-delete-message="'+escapeHtml(item.id)+'" title="Supprimer mon message" aria-label="Supprimer mon message"><i data-lucide="trash-2"></i></button>':'')+'</div></article>';
     }).join('')||'<div class="empty-state">Aucun message. Envoyez le premier message à cet administrateur.</div>';
+    document.querySelectorAll('[data-delete-message]').forEach(button=>button.addEventListener('click',()=>deleteChatMessage(button.dataset.deleteMessage)));
     $('conversationMessages').scrollTop=$('conversationMessages').scrollHeight;
     refreshIcons();
   }
+  async function deleteChatMessage(id){
+    if(!confirm('Supprimer définitivement ce message et sa pièce jointe éventuelle ?'))return;
+    try{
+      await api('/api/messages',{method:'DELETE',body:JSON.stringify({id})});
+      notify('Message et pièce jointe supprimés.');await refreshMessages(true);
+    }catch(error){notify(error.message,true);}
+  }
+  async function uploadChatAttachment(file,messageType='file'){
+    if(!activeMessageContact)throw new Error('Sélectionnez un administrateur.');
+    if(!file||!file.size)throw new Error('Fichier vide ou invalide.');
+    if(file.size>25*1024*1024)throw new Error('La limite est de 25 Mo par fichier.');
+    const mime=(file.type||'').toLowerCase();
+    const allowed=['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/zip','text/plain','text/csv','image/jpeg','image/png','image/webp','image/gif','audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/wav','audio/x-m4a'];
+    if(!allowed.includes(mime))throw new Error('Format non pris en charge. Utilisez PDF, Office, ZIP, image ou audio.');
+    const signed=await api('/api/messages',{method:'POST',body:JSON.stringify({action:'sign-upload',recipientId:activeMessageContact,messageType,fileName:file.name,mimeType:mime,fileSize:file.size})});
+    const uploadUrl=signed.signedURL.startsWith('http')?signed.signedURL:SUPABASE_URL+'/storage/v1'+signed.signedURL;
+    const upload=await fetch(uploadUrl,{method:'PUT',headers:{apikey:SUPABASE_KEY,'Content-Type':mime,'x-upsert':'false'},body:file});
+    if(!upload.ok)throw new Error('Le téléversement sécurisé a échoué. Vérifiez votre connexion puis réessayez.');
+    try{
+      const result=await api('/api/messages',{method:'POST',body:JSON.stringify({
+        recipientId:activeMessageContact,messageType,attachmentPath:signed.path,
+        attachmentName:file.name,attachmentMime:mime,attachmentSize:file.size,
+        body:''
+      })});
+      await refreshMessages(true);
+      if(!result.pushSent)message('messagesHint','Pièce jointe envoyée. Le destinataire sera averti à sa prochaine connexion ou via ses notifications activées.');
+      else message('messagesHint','Pièce jointe envoyée et notification transmise.');
+    }catch(error){
+      await api('/api/messages',{method:'POST',body:JSON.stringify({action:'delete-upload',path:signed.path})}).catch(()=>{});
+      throw error;
+    }
+  }
+  $('attachmentBtn').addEventListener('click',()=>$('attachmentInput').click());
+  $('attachmentInput').addEventListener('change',async event=>{
+    const file=event.target.files?.[0];event.target.value='';
+    if(!file)return;
+    const button=$('attachmentBtn');button.disabled=true;message('messagesHint','Envoi de '+file.name+'…');
+    try{await uploadChatAttachment(file,'file');notify('Fichier envoyé à votre administrateur.');}
+    catch(error){message('messagesHint',error.message,true);notify(error.message,true);}
+    finally{button.disabled=!activeMessageContact;}
+  });
+  let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStopRequested=false,voiceTimer=null,voiceStarting=false;
+  async function startVoiceRecording(){
+    if(voiceRecorder||voiceStarting||!activeMessageContact)return;
+    voiceStarting=true;voiceStopRequested=false;
+    try{
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('L’enregistrement vocal n’est pas pris en charge par ce navigateur.');
+      voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const choices=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
+      const mimeType=choices.find(type=>MediaRecorder.isTypeSupported(type))||'';
+      voiceRecorder=new MediaRecorder(voiceStream,mimeType?{mimeType}:undefined);
+      voiceChunks=[];
+      voiceRecorder.addEventListener('dataavailable',event=>{if(event.data?.size)voiceChunks.push(event.data);});
+      voiceRecorder.addEventListener('stop',async()=>{
+        clearTimeout(voiceTimer);voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;
+        const recorder=voiceRecorder;voiceRecorder=null;
+        const blob=new Blob(voiceChunks,{type:recorder.mimeType||'audio/webm'});voiceChunks=[];
+        $('recordingStatus').hidden=true;$('recordVoiceBtn').classList.remove('recording');$('recordVoiceBtn').innerHTML='<i data-lucide="mic"></i>';$('recordVoiceBtn').disabled=!activeMessageContact;refreshIcons();
+        if(!blob.size)return;
+        if(blob.size>25*1024*1024){notify('Le vocal dépasse la limite de 25 Mo.',true);return;}
+        const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';
+        const file=new File([blob],'vocal-'+Date.now()+'.'+ext,{type:blob.type});
+        try{await uploadChatAttachment(file,'voice');notify('Message vocal envoyé.');}
+        catch(error){message('messagesHint',error.message,true);notify(error.message,true);}
+      });
+      voiceRecorder.start(500);
+      $('recordingStatus').hidden=false;$('recordingStatus').textContent='Enregistrement en cours… relâchez pour envoyer';
+      $('recordVoiceBtn').classList.add('recording');$('recordVoiceBtn').innerHTML='<i data-lucide="mic-off"></i>';$('recordVoiceBtn').disabled=false;refreshIcons();
+      voiceTimer=setTimeout(stopVoiceRecording,120000);
+      if(voiceStopRequested)stopVoiceRecording();
+    }catch(error){voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;voiceRecorder=null;notify(error.message,true);}
+    finally{voiceStarting=false;}
+  }
+  function stopVoiceRecording(){
+    if(voiceStarting&&!voiceRecorder){voiceStopRequested=true;return;}
+    if(voiceRecorder&&voiceRecorder.state!=='inactive')voiceRecorder.stop();
+  }
+  const voiceButton=$('recordVoiceBtn');
+  voiceButton.addEventListener('pointerdown',event=>{
+    if(voiceButton.disabled)return;
+    event.preventDefault();voiceButton.setPointerCapture?.(event.pointerId);startVoiceRecording();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name=>voiceButton.addEventListener(name,stopVoiceRecording));
+  voiceButton.addEventListener('keydown',event=>{if(event.code==='Space'&&!event.repeat){event.preventDefault();startVoiceRecording();}});
+  voiceButton.addEventListener('keyup',event=>{if(event.code==='Space'){event.preventDefault();stopVoiceRecording();}});
   $('messageForm').addEventListener('submit',async event=>{
     event.preventDefault();const body=$('messageBody').value.trim();if(!body||!activeMessageContact)return;
     const button=$('sendMessageBtn');button.disabled=true;
     try{
-      const result=await api('/api/messages',{method:'POST',body:JSON.stringify({recipientId:activeMessageContact,body})});
+      const result=await api('/api/messages',{method:'POST',body:JSON.stringify({recipientId:activeMessageContact,body,messageType:'text'})});
       $('messageBody').value='';await refreshMessages(true);
       if(!result.pushConfigured)message('messagesHint','Message envoyé. Les notifications push nécessitent encore la configuration VAPID côté serveur.');
       else if(!result.pushSent)message('messagesHint','Message envoyé. Le destinataire n’a pas encore activé les notifications sur son appareil.');
       else message('messagesHint','Message envoyé et notification transmise.');
     }catch(error){message('messagesHint',error.message,true);}
-    finally{button.disabled=false;}
+    finally{button.disabled=!activeMessageContact;}
   });
   function base64UrlToUint8Array(value){
     const padding='='.repeat((4-value.length%4)%4);
