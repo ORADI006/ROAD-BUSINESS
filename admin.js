@@ -357,7 +357,7 @@
     if(!signed.signedURL)throw new Error('Supabase n’a pas fourni de lien de téléversement sécurisé.');
     let uploadUrl=signed.signedURL.startsWith('http')?signed.signedURL:SUPABASE_URL+'/storage/v1'+(signed.signedURL.startsWith('/')?signed.signedURL:'/'+signed.signedURL);
     if(signed.token&&!/[?&]token=/.test(uploadUrl)){uploadUrl+=(uploadUrl.includes('?')?'&':'?')+'token='+encodeURIComponent(signed.token);}
-    const upload=await fetch(uploadUrl,{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':mime,'x-upsert':'false'},body:file});
+    const upload=await fetch(uploadUrl,{method:'PUT',headers:{apikey:SUPABASE_KEY,'Content-Type':mime,'x-upsert':'false'},body:file});
     if(!upload.ok){let detail='';try{const failure=await upload.json();detail=failure.message||failure.error||'';}catch{}throw new Error(detail||('Le téléversement sécurisé a échoué (HTTP '+upload.status+').'));}
     try{
       const result=await api('/api/messages',{method:'POST',body:JSON.stringify({
