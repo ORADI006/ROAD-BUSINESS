@@ -220,7 +220,7 @@
   const installButtons=[...document.querySelectorAll('[data-install-app]')];
   const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   function refreshInstallButtons(){
-    const available=!!deferredInstallPrompt&&!isStandalone();
+    const available=!isStandalone();
     installButtons.forEach(button=>{button.hidden=!available;});
   }
   window.addEventListener('beforeinstallprompt',event=>{
