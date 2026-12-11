@@ -147,3 +147,14 @@ html[data-theme="dark"] .hours-time input{background:#102033;border-color:#30465
 .permission-editor input{accent-color:var(--accent)}
 .permission-editor small{width:100%;color:var(--muted);font-size:12px}
 @media(max-width:600px){.admin-row-permissions{grid-template-columns:1fr}.admin-row-actions{justify-content:space-between}}
+
+
+/* Installation de l'application mobile */
+.install-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 14px;border:1px solid rgba(37,99,235,.25);border-radius:12px;background:rgba(37,99,235,.09);color:#1d5fa9;font:700 12px Inter, sans-serif;cursor:pointer}
+.install-app-btn:hover{background:rgba(37,99,235,.15)}
+.install-app-btn[hidden]{display:none}
+.install-app-btn svg{width:17px;height:17px}
+.install-app-btn.compact{white-space:nowrap;padding:9px 11px}
+.auth-card .install-app-btn{width:100%;margin-top:10px}
+html[data-theme="dark"] .install-app-btn{background:#1a3048;border-color:#45617d;color:#b9ddff}
+@media(max-width:760px){.top-actions .install-app-btn.compact{font-size:0;padding:9px}.top-actions .install-app-btn.compact svg{width:19px;height:19px}}
