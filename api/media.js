@@ -122,11 +122,52 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'PATCH') {
       const { id, slot } = await readBody(req);
-      const rows = await db('site_media?select=id,mime_type&id=eq.' + encodeURIComponent(id) + '&limit=1');
+      const allowedSlots = ['hero','about','material_sand','material_gravel','material_stone','vehicle_1','vehicle_2','vehicle_3'];
+      if (slot && !allowedSlots.includes(slot)) return json(res, 400, { error: 'Emplacement invalide.' });
+      if (!id) return json(res, 400, { error: 'Identifiant du média manquant.' });
+
+      const rows = await db('site_media?select=id,mime_type,slot&id=eq.' + encodeURIComponent(id) + '&limit=1');
       if (!rows.length) return json(res, 404, { error: 'Média introuvable.' });
-      if (slot && !rows[0].mime_type.startsWith('image/')) return json(res, 400, { error: 'Une vidéo ne peut pas occuper un emplacement photo.' });
-      const data = await db('site_media?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ slot: slot || null }) });
-      return json(res, 200, { media: data[0] });
+      const selected = rows[0];
+      if (slot && !String(selected.mime_type || '').startsWith('image/')) {
+        return json(res, 400, { error: 'Une vidéo ne peut pas occuper un emplacement photo.' });
+      }
+
+      // Each public site location is unique. Move the previous image back to
+      // the library before assigning the new image to that location.
+      let previous = null;
+      if (slot) {
+        const occupied = await db('site_media?select=id,slot&slot=eq.' + encodeURIComponent(slot) + '&limit=1');
+        previous = occupied.find(item => item.id !== id) || null;
+      }
+
+      if (previous) {
+        await db('site_media?id=eq.' + encodeURIComponent(previous.id), {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ slot: null })
+        });
+      }
+
+      try {
+        const data = await db('site_media?id=eq.' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ slot: slot || null })
+        });
+        if (!data || !data.length) throw new Error('Le média n’a pas pu être affecté à cet emplacement.');
+        return json(res, 200, { media: data[0], replaced: !!previous });
+      } catch (error) {
+        // Restore the former assignment if the new assignment fails.
+        if (previous) {
+          await db('site_media?id=eq.' + encodeURIComponent(previous.id), {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ slot: previous.slot })
+          }).catch(() => {});
+        }
+        throw error;
+      }
     }
     if (req.method === 'DELETE') {
       const { id } = await readBody(req);
