@@ -114,8 +114,11 @@
     }catch(err){notify(err.message,true)}
   }
   async function assignSlot(id,slot){
-    try{await api('/api/media',{method:'PATCH',body:JSON.stringify({id,slot})});notify(slot?'Emplacement mis à jour.':'Média retiré de la rubrique.');await loadMedia()}
-    catch(err){notify(err.message,true);renderMedia()}
+    try{
+      const result=await api('/api/media',{method:'PATCH',body:JSON.stringify({id,slot})});
+      notify(slot?(result.replaced?'Nouvelle photo affectée. L’ancienne photo est conservée dans la bibliothèque.':'Emplacement mis à jour.'):'Média retiré de la rubrique.');
+      await loadMedia();
+    }catch(err){notify(err.message,true);renderMedia()}
   }
   async function deleteMedia(id){
     const item=media.find(x=>x.id===id);if(!item||!confirm('Supprimer définitivement « '+item.file_name+' » ?'))return;
