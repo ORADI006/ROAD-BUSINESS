@@ -755,7 +755,7 @@
         // differences and always request the latest slot assignments.
         async function loadManagedSiteMedia() {
             try {
-                const response = await fetch('/api/site-media', {
+                const response = await fetch('/api/media?public=1', {
                     method: 'GET',
                     cache: 'no-store',
                     headers: { 'Accept': 'application/json' }
