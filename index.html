@@ -751,17 +751,27 @@
         const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
         // ===== DYNAMIC SITE MEDIA (managed from /admin.html) =====
+        // Read through our server endpoint to avoid browser-side Data API/RLS
+        // differences and always request the latest slot assignments.
         async function loadManagedSiteMedia() {
             try {
-                const { data, error } = await supabaseClient
-                    .from('site_media')
-                    .select('slot, public_url')
-                    .not('slot', 'is', null);
-                if (error) throw error;
-                const mediaBySlot = Object.fromEntries((data || []).map(item => [item.slot, item.public_url]));
+                const response = await fetch('/api/site-media', {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const payload = await response.json();
+                const mediaBySlot = Object.fromEntries(
+                    (payload.media || []).filter(item => item.slot && item.public_url)
+                        .map(item => [item.slot, item.public_url])
+                );
                 document.querySelectorAll('img[data-media-slot]').forEach(image => {
                     const managedUrl = mediaBySlot[image.dataset.mediaSlot];
-                    if (managedUrl) image.src = managedUrl;
+                    if (managedUrl) {
+                        const cacheBustedUrl = managedUrl + (managedUrl.includes('?') ? '&' : '?') + 'site_media_v=' + encodeURIComponent(payload.version || 'latest');
+                        if (image.src !== cacheBustedUrl) image.src = cacheBustedUrl;
+                    }
                 });
             } catch (error) {
                 console.warn('Médias administrés indisponibles : les images locales sont conservées.', error);
