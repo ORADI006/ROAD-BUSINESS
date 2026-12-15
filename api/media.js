@@ -45,6 +45,17 @@ async function ensureDefaultSiteMedia() {
 
 module.exports = async (req, res) => {
   try {
+    // Public site read: expose only assigned image URLs and slot names.
+    // This reuses the existing function to stay within Vercel Hobby limits.
+    const publicRequest = req.method === 'GET' &&
+      new URL(req.url, 'https://roadbusiness.net').searchParams.get('public') === '1';
+    if (publicRequest) {
+      const rows = await db('site_media?select=slot,public_url,created_at&slot=not.is.null&order=slot.asc');
+      const media = (rows || []).filter(row => row.slot && row.public_url);
+      const version = media.map(row => (row.created_at || '') + ':' + row.public_url).join('|');
+      return json(res, 200, { media, version });
+    }
+
     const admin = await requireAdmin(req, res); if (!admin) return;
     if (!(await requirePermission(req, res, admin, 'media.manage'))) return;
     if (req.method === 'GET') {
